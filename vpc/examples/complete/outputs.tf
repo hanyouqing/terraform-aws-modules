@@ -164,7 +164,7 @@ output "base_domain" {
 }
 
 output "domain_name" {
-  description = "Full domain name for the environment (e.g., production.example.com)"
+  description = "Full domain name for the environment (e.g., prod.example.com)"
   value       = module.vpc.domain_name
 }
 
@@ -211,7 +211,7 @@ output "private_hosted_zone_id" {
 }
 
 output "private_hosted_zone_name" {
-  description = "Name of the Route 53 private hosted zone for internal services (e.g., development.example.com, same as public hosted zone)"
+  description = "Name of the Route 53 private hosted zone for internal services (e.g., dev.example.com, same as public hosted zone)"
   value       = module.vpc.private_hosted_zone_name
 }
 

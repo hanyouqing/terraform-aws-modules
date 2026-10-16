@@ -11,13 +11,13 @@ variable "project" {
 }
 
 variable "environment" {
-  description = "Environment name (development, testing, staging, production)"
+  description = "Environment name (dev, test, stg, prod)"
   type        = string
-  default     = "production"
+  default     = "prod"
 
   validation {
-    condition     = contains(["development", "testing", "staging", "production"], var.environment)
-    error_message = "Environment must be one of: development, testing, staging, production"
+    condition     = contains(["dev", "test", "stg", "prod"], var.environment)
+    error_message = "Environment must be one of: dev, test, stg, prod"
   }
 }
 
@@ -171,7 +171,7 @@ variable "dns_ttl" {
 }
 
 variable "jump_server_host" {
-  description = "Jump server hostname or IP address for SSH proxy (e.g., jump.production.example.com or 1.2.3.4)"
+  description = "Jump server hostname or IP address for SSH proxy (e.g., jump.prod.example.com or 1.2.3.4)"
   type        = string
   default     = null
 }
@@ -189,9 +189,9 @@ variable "jump_server_port" {
 }
 
 variable "jump_server_identity_file" {
-  description = "SSH identity file for jump server (default: ~/.ssh/jump-production)"
+  description = "SSH identity file for jump server (default: ~/.ssh/jump-prod)"
   type        = string
-  default     = "~/.ssh/jump-production"
+  default     = "~/.ssh/jump-prod"
 }
 
 variable "key_path" {

@@ -2,7 +2,7 @@
 # Copy to terraform.tfvars and replace placeholders.
 
 project     = "ihomelabs"
-environment = "development"
+environment = "dev"
 region      = "us-east-1"
 
 accounts = []

@@ -57,8 +57,8 @@ terraform apply
 
 - `instance_type`: t3.medium (cost-optimized, 2 vCPU, 4GB RAM - suitable for small to medium teams)
 - `ebs_volume_size`: 30 GB (cost-optimized, expand as needed)
-- `enable_monitoring`: false (basic monitoring - free, enable detailed for production)
-- `enable_termination_protection`: false (cost-optimized, enable for production)
+- `enable_monitoring`: false (basic monitoring - free, enable detailed for prod)
+- `enable_termination_protection`: false (cost-optimized, enable for prod)
 - `subnet_type`: private (GitLab in private subnet for security)
 
 ### GitLab Configuration
@@ -108,8 +108,8 @@ terraform output -raw ssm_session_commands
 
 ```bash
 # GitLab is in private subnet, access via jump server
-# SSH config is automatically generated at ~/.ssh/conf.d/gitlab-production.conf
-ssh gitlab-production
+# SSH config is automatically generated at ~/.ssh/conf.d/gitlab-prod.conf
+ssh gitlab-prod
 
 # Or get the SSH config file path
 terraform output gitlab_ssh_config_file_path
@@ -140,7 +140,7 @@ After deployment, you need to:
    sudo cat /etc/gitlab/initial_root_password
    
    # Or via SSH through jump server
-   ssh gitlab-production
+   ssh gitlab-prod
    sudo cat /etc/gitlab/initial_root_password
    ```
 
@@ -206,7 +206,7 @@ output "ssm_commands" {
 
 1. **Use Reserved Instances**: Save up to 72% with 1-year or 3-year Reserved Instances
 2. **Right-Size Storage**: Start with 100 GB, monitor usage and expand as needed
-3. **Use ALB Only for Production**: Skip ALB for development/testing environments
+3. **Use ALB Only for Production**: Skip ALB for development/test environments
 
 ## Production Recommendations
 

@@ -58,6 +58,6 @@ mkdir -p ~/.terraform.d/plugin-cache
 
 | Tool | Pin |
 |------|-----|
-| Terraform | `1.14.2` (`.terraform-version`) / `>= 1.14.2` in modules |
-| AWS provider | `~> 6.28` |
+| Terraform | `1.16.5` (`.terraform-version`) / `>= 1.16` in modules |
+| AWS provider | `~> 6.68` |
 | terraform-docs (CI) | `v0.19.0` |

@@ -1,7 +1,7 @@
 # Terraform AWS Modules Makefile
 # Provides common tasks for all modules and examples
 
-.PHONY: help
+.PHONY: help fmt validate validate-modules validate-examples lint security docs docs-module list-modules quality pre-commit ci install-hooks
 .DEFAULT_GOAL := help
 
 # Colors for output
@@ -12,7 +12,7 @@ RED := \033[0;31m
 NC := \033[0m # No Color
 
 # Configuration
-TERRAFORM_VERSION := 1.14.2
+TERRAFORM_VERSION := 1.16.5
 TF_DOCS_VERSION := v0.16.0
 TFLINT_VERSION := v0.51.0
 TFSEC_VERSION := v1.28.1
@@ -85,17 +85,29 @@ validate: ## Validate all modules and examples
 
 validate-modules: ## Validate all modules
 	@echo "$(BLUE)Validating modules...$(NC)"
-	@for module in $(MODULES); do \
+	@failed=0; \
+	for module in $(MODULES); do \
 		echo "$(YELLOW)Validating $$module...$(NC)"; \
-		cd $$module && terraform init -backend=false > /dev/null 2>&1 && terraform validate || (echo "$(RED)✗ Validation failed for $$module$(NC)" && exit 1); \
-	done
+		if ! ( \
+			cd $$module && \
+			{ terraform init -backend=false -input=false -no-color > /tmp/tf-init-$$$$.log 2>&1 \
+				|| terraform init -upgrade -backend=false -input=false -no-color > /tmp/tf-init-$$$$.log 2>&1; } && \
+			terraform validate -no-color \
+		); then \
+			echo "$(RED)✗ Validation failed for $$module$(NC)"; \
+			tail -20 /tmp/tf-init-$$$$.log 2>/dev/null || true; \
+			failed=1; \
+		fi; \
+		rm -f /tmp/tf-init-$$$$.log; \
+	done; \
+	if [ $$failed -ne 0 ]; then exit 1; fi
 	@echo "$(GREEN)✓ All modules validated successfully$(NC)"
 
 validate-examples: ## Validate all examples
 	@echo "$(BLUE)Validating examples...$(NC)"
 	@for example in $(EXAMPLES); do \
 		echo "$(YELLOW)Validating $$example...$(NC)"; \
-		cd $$example && terraform init -backend=false > /dev/null 2>&1 && terraform validate || echo "$(YELLOW)⚠ Skipping $$example (may require backend configuration)$(NC)"; \
+		(cd $$example && terraform init -upgrade -backend=false > /dev/null 2>&1 && terraform validate) || echo "$(YELLOW)⚠ Skipping $$example (may require backend configuration)$(NC)"; \
 	done
 	@echo "$(GREEN)✓ Examples validation complete$(NC)"
 
@@ -106,7 +118,7 @@ validate-module: ## Validate a specific module (usage: make validate-module MODU
 		exit 1; \
 	fi
 	@echo "$(BLUE)Validating module: $(MODULE)$(NC)"
-	@cd $(MODULE) && terraform init -backend=false && terraform validate
+	@cd $(MODULE) && terraform init -upgrade -backend=false && terraform validate
 
 validate-example: ## Validate a specific example (usage: make validate-example EXAMPLE=vpc/examples/basic)
 	@if [ -z "$(EXAMPLE)" ]; then \
@@ -115,7 +127,7 @@ validate-example: ## Validate a specific example (usage: make validate-example E
 		exit 1; \
 	fi
 	@echo "$(BLUE)Validating example: $(EXAMPLE)$(NC)"
-	@cd $(EXAMPLE) && terraform init -backend=false && terraform validate
+	@cd $(EXAMPLE) && terraform init -upgrade -backend=false && terraform validate
 
 # ==============================================================================
 # Linting
@@ -189,7 +201,7 @@ docs: ## Generate documentation for all modules
 	fi
 	@for module in $(MODULES); do \
 		echo "$(YELLOW)Generating docs for $$module...$(NC)"; \
-		(cd $$module && terraform-docs --config $(CURDIR)/.terraform-docs.yml .) || echo "$(YELLOW)⚠ Failed to generate docs for $$module$(NC)"; \
+		(cd $$module && terraform-docs markdown table --output-file README.md --output-mode inject --header-from versions.tf .) >/dev/null || echo "$(YELLOW)⚠ Failed to generate docs for $$module$(NC)"; \
 	done
 	@echo "$(GREEN)✓ Documentation generation complete$(NC)"
 
@@ -204,7 +216,7 @@ docs-module: ## Generate documentation for a specific module (usage: make docs-m
 		exit 1; \
 	fi
 	@echo "$(BLUE)Generating documentation for module: $(MODULE)$(NC)"
-	@cd $(MODULE) && terraform-docs --config $(CURDIR)/.terraform-docs.yml .
+	@cd $(MODULE) && terraform-docs markdown table --output-file README.md --output-mode inject --header-from versions.tf . >/dev/null
 
 # ==============================================================================
 # Terraform Operations
@@ -329,12 +341,23 @@ info: ## Show project information
 # Pre-commit Checks
 # ==============================================================================
 
-pre-commit: ## Run all pre-commit checks (fmt-check, validate-modules, lint)
+quality: ## Format, regenerate docs, validate all modules
+	@./scripts/quality-gate.sh
+
+pre-commit: ## Run quality gate + lint (local manual check)
 	@echo "$(BLUE)Running pre-commit checks...$(NC)"
-	@$(MAKE) fmt-check
-	@$(MAKE) validate-modules
+	@$(MAKE) quality
 	@$(MAKE) lint
 	@echo "$(GREEN)✓ All pre-commit checks passed$(NC)"
+
+install-hooks: ## Enable repo git hooks (.githooks → pre-commit quality gate)
+	@git config core.hooksPath .githooks
+	@chmod +x .githooks/pre-commit scripts/quality-gate.sh .cursor/hooks/*.sh 2>/dev/null || true
+	@echo "$(GREEN)✓ core.hooksPath=.githooks$(NC)"
+	@echo "  Pre-commit runs: make fmt && make docs && make validate-modules"
+	@if command -v pre-commit > /dev/null; then \
+		echo "$(YELLOW)Note: pre-commit framework also available via: pre-commit install$(NC)"; \
+	fi
 
 ci: ## Run CI checks (fmt-check, validate, lint, security)
 	@echo "$(BLUE)Running CI checks...$(NC)"

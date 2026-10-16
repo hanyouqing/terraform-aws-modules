@@ -4,12 +4,12 @@ variable "project" {
 }
 
 variable "environment" {
-  description = "Environment name (development, testing, staging, production)"
+  description = "Environment name (dev, test, stg, prod)"
   type        = string
 
   validation {
-    condition     = contains(["development", "testing", "staging", "production"], var.environment)
-    error_message = "Environment must be one of: development, testing, staging, production."
+    condition     = contains(["dev", "test", "stg", "prod"], var.environment)
+    error_message = "Environment must be one of: dev, test, stg, prod."
   }
 }
 
@@ -138,7 +138,7 @@ variable "deletion_protection" {
 }
 
 variable "skip_final_snapshot" {
-  description = "Skip final snapshot on destroy (prefer false in production)"
+  description = "Skip final snapshot on destroy (prefer false in prod)"
   type        = bool
   default     = false
 }

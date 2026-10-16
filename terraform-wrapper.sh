@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Terraform Wrapper Script
-# Usage: ./terraform-wrapper.sh -e production plan
-#        ./terraform-wrapper.sh -e development apply
+# Usage: ./terraform-wrapper.sh -e prod plan
+#        ./terraform-wrapper.sh -e dev apply
 
 set -euo pipefail
 
-VALID_ENVIRONMENTS=("development" "testing" "staging" "production")
+VALID_ENVIRONMENTS=("dev" "test" "stg" "prod")
 
 ENVIRONMENT=""
 TERRAFORM_ARGS=()

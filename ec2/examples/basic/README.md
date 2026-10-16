@@ -62,7 +62,7 @@ Update the following variables in `terraform.tfvars`:
 
 - `region`: AWS region (default: us-east-1)
 - `project`: Project name
-- `environment`: Environment name (testing, staging, production)
+- `environment`: Environment name (test, stg, prod)
 - `vpc_remote_state_bucket`: S3 bucket name for VPC remote state (must match VPC backend.tf)
 - `vpc_remote_state_key`: Remote state key for VPC module (must match VPC backend.tf)
   - Default: `ACCOUNT/terraform-aws-modules:vpc/examples/basic/terraform.tfstate` (matches VPC basic example)
@@ -163,7 +163,7 @@ This basic example is optimized for **minimal cost** - perfect for testing, deve
 #### 4. Stop Instance When Not in Use
 - **Stopped Instance**: Only pay for EBS storage (~$0.64/month)
 - **Savings**: ~$7.60/month when stopped
-- **Use Case**: Development/testing environments that don't need 24/7 uptime
+- **Use Case**: Development/test environments that don't need 24/7 uptime
 
 ### Cost Comparison
 

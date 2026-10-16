@@ -1,7 +1,7 @@
 region = "us-east-1"
 
 project     = "ec2-netbird"
-environment = "production"
+environment = "prod"
 
 vpc_remote_state_bucket = "terraform-aws-modules-example-state"
 vpc_remote_state_key    = "ACCOUNT/terraform-aws-modules:vpc/examples/complete/terraform.tfstate"

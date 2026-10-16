@@ -5,7 +5,7 @@ This example demonstrates a production-ready VPC configuration with all features
 ## Features
 
 - Multi-AZ VPC with public, private, and database subnets
-- Multiple NAT Gateways (high availability for production)
+- Multiple NAT Gateways (high availability for prod)
 - VPC Flow Logs enabled
 - Managed Prefix List for allowlist (IPv4 and IPv6)
 - Security groups (jump, public, private, database, VPC endpoints)
@@ -54,7 +54,7 @@ terraform apply
 
 - `region`: AWS region
 - `project`: Project name
-- `environment`: Environment name (testing, staging, production)
+- `environment`: Environment name (test, stg, prod)
 - `vpc_cidr`: CIDR block for VPC
 - `allowlist_ipv4_blocks`: Your office/VPN IP addresses
 
@@ -150,7 +150,7 @@ This complete example includes all features for production-ready deployments.
    - Use smaller CIDR blocks if you don't need full /16 subnets
 
 2. **Production Environments**:
-   - Use multiple NAT Gateways for high availability (required for production)
+   - Use multiple NAT Gateways for high availability (required for prod)
    - Enable all VPC endpoints for security and reduced data transfer costs
    - Use larger CIDR blocks (/14 or /12) for scalability
    - Monitor VPC Flow Logs to optimize network traffic

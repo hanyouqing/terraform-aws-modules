@@ -11,8 +11,8 @@ Use this checklist when adding or updating modules.
 
 ## Versions
 
-- [ ] `required_version = ">= 1.14.2"`
-- [ ] AWS provider `~> 6.28` (and any other providers pinned)
+- [ ] `required_version = ">= 1.16"`
+- [ ] AWS provider `~> 6.68` (and any other providers pinned)
 - [ ] Examples use the same pins
 
 ## Structure

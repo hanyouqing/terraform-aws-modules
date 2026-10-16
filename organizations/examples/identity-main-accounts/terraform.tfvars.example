@@ -103,7 +103,7 @@ service_control_policies = [
 ]
 
 project     = "identity-main"
-environment = "production"
+environment = "prod"
 
 tags = {
   Owner      = "DevOps"

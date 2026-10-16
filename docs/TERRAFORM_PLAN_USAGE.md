@@ -19,7 +19,7 @@ make plan-example EXAMPLE=vpc/examples/basic
 ## Terragrunt
 
 ```bash
-cd terragrunt/personal/us-east-1/development/vpc
+cd terragrunt/dev/personal/us-east-1/vpc
 terragrunt plan
 ```
 

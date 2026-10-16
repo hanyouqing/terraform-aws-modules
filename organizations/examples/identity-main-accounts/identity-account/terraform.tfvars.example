@@ -33,7 +33,7 @@ team_roles = {
 
 tags = {
   Project     = "identity-main"
-  Environment = "production"
+  Environment = "prod"
   ManagedBy   = "terraform"
   Code        = "terraform-aws-modules:organizations/examples/identity-main-accounts/identity-account"
 }

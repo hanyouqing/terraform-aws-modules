@@ -62,7 +62,7 @@ terraform apply
 - `instance_type`: t3.micro (default, can be adjusted based on needs)
 - `ebs_volume_size`: 8 GB (default, minimum practical size)
 - `enable_monitoring`: false (basic monitoring is free)
-- `enable_termination_protection`: false (can be enabled for production)
+- `enable_termination_protection`: false (can be enabled for prod)
 
 ### NetBird Configuration
 

@@ -1,19 +1,21 @@
 # Terragrunt apply guide
 
-## Layout
+## Layout (env-first)
 
 ```text
 terragrunt/
 ├── root.hcl
-├── _envcommon/          # shared module defaults
-└── <account>/
-    ├── account.hcl
-    └── <region>/
-        ├── region.hcl
-        └── <environment>/
-            ├── env.hcl
-            └── <module>/terragrunt.hcl
+├── _envcommon/          # shared module defaults (terraform source + inputs)
+└── <env>/
+    ├── env.hcl
+    └── <account>/
+        ├── account.hcl
+        └── <region>/
+            ├── region.hcl
+            └── <stack>/terragrunt.hcl
 ```
+
+Example: `terragrunt/dev/personal/us-east-1/vpc`
 
 ## Bootstrap order
 
@@ -25,7 +27,12 @@ terragrunt/
 ## Commands
 
 ```bash
-cd terragrunt/personal/us-east-1/development/vpc
+# infra-cli
+export INFRA_REPO=/path/to/terraform-aws-modules
+infra tg plan -e dev -s personal/us-east-1/vpc
+
+# or raw
+cd terragrunt/dev/personal/us-east-1/vpc
 terragrunt init
 terragrunt plan
 terragrunt apply
@@ -36,3 +43,4 @@ terragrunt apply
 - Modules do not embed providers; Terragrunt generates `provider_tg.tf` and `backend.tf`.
 - `disable_dependency_optimization = true` so `mock_outputs` work for plan/validate.
 - Pin `terraform.source` to a git ref for production; local relative paths are fine for development.
+- External live repos: copy snippets from `vpc|eks|rds/examples/infra-cli/`.

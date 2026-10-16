@@ -20,8 +20,4 @@ dependency "vpc" {
   }
 }
 
-inputs = {
-  # Override with real remote-state / input wiring required by the ec2 module.
-  # Example placeholders — adjust to your module's variable names:
-  # subnet_ids = dependency.vpc.outputs.public_subnet_ids
-}
+inputs = {}

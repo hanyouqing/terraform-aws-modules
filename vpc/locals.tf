@@ -20,7 +20,7 @@ locals {
     var.tags
   )
 
-  single_nat = var.environment != "production" ? true : var.single_nat_gateway
+  single_nat = var.environment != "prod" ? true : var.single_nat_gateway
 
   # Validate subnet counts match availability zones
   public_subnet_count   = length(var.public_subnets)
@@ -59,7 +59,7 @@ locals {
   database_subnets = local.calculated_database_subnets
 
   # Maps for for_each (using resource names as keys)
-  # Public subnets map: key is the subnet name (e.g., "vpc-basic-development-public-a")
+  # Public subnets map: key is the subnet name (e.g., "vpc-basic-dev-public-a")
   public_subnets_map = {
     for idx, az in var.availability_zones : "${local.name}-public-${substr(az, -1, 1)}" => {
       cidr_block           = local.public_subnets[idx]
@@ -70,7 +70,7 @@ locals {
     }
   }
 
-  # Private subnets map: key is the subnet name (e.g., "vpc-basic-development-private-a")
+  # Private subnets map: key is the subnet name (e.g., "vpc-basic-dev-private-a")
   private_subnets_map = {
     for idx, az in var.availability_zones : "${local.name}-private-${substr(az, -1, 1)}" => {
       cidr_block           = local.private_subnets[idx]
@@ -81,7 +81,7 @@ locals {
     }
   }
 
-  # Database subnets map: key is the subnet name (e.g., "vpc-basic-development-database-a")
+  # Database subnets map: key is the subnet name (e.g., "vpc-basic-dev-database-a")
   database_subnets_map = length(local.database_subnets) > 0 ? {
     for idx, az in var.availability_zones : "${local.name}-database-${substr(az, -1, 1)}" => {
       cidr_block           = local.database_subnets[idx]
@@ -92,7 +92,7 @@ locals {
     }
   } : {}
 
-  # NAT Gateway map: key is the NAT gateway name (e.g., "vpc-basic-development-nat-a")
+  # NAT Gateway map: key is the NAT gateway name (e.g., "vpc-basic-dev-nat-a")
   nat_gateways_map = var.enable_nat_gateway ? (
     local.single_nat ? {
       "${local.name}-nat-${substr(var.availability_zones[0], -1, 1)}" = {
@@ -109,7 +109,7 @@ locals {
     }
   ) : {}
 
-  # Private route tables map: key is the route table name (e.g., "vpc-basic-development-private-rt-a")
+  # Private route tables map: key is the route table name (e.g., "vpc-basic-dev-private-rt-a")
   private_route_tables_map = {
     for idx, az in var.availability_zones : "${local.name}-private-rt-${substr(az, -1, 1)}" => {
       az              = az
@@ -119,7 +119,7 @@ locals {
     }
   }
 
-  # Database route tables map: key is the route table name (e.g., "vpc-basic-development-database-rt-a")
+  # Database route tables map: key is the route table name (e.g., "vpc-basic-dev-database-rt-a")
   database_route_tables_map = length(local.database_subnets) > 0 ? {
     for idx, az in var.availability_zones : "${local.name}-database-rt-${substr(az, -1, 1)}" => {
       az         = az

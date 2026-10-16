@@ -9,5 +9,5 @@ include "envcommon" {
   merge_strategy = "deep"
 }
 
-# Bootstrap tip: first apply with a local backend, then migrate state into this S3 backend.
 inputs = {}
+

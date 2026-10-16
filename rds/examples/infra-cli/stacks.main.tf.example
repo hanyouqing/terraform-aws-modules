@@ -1,0 +1,10 @@
+# Copy to INFRA_REPO/terraform/stacks/platform/rds/main.tf
+#   infra tf -e stg -s platform/rds
+
+module "rds" {
+  source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//rds?ref=vX.Y.Z"
+
+  project     = var.project
+  environment = var.environment
+  # Fill remaining required inputs from the module README / examples/basic.
+}

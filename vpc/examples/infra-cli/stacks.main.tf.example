@@ -1,0 +1,22 @@
+# Copy to INFRA_REPO/terraform/stacks/platform/networking/main.tf
+# Pair with envs/<env>.tfvars and envs/<env>.backend.hcl (backend per account/env).
+#
+#   infra tf -e stg -s platform/networking
+
+module "vpc" {
+  source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=vX.Y.Z"
+  # Or relative while developing: source = "../../../../vpc"
+
+  project     = var.project
+  environment = var.environment
+  region      = var.region
+
+  vpc_cidr           = var.vpc_cidr
+  availability_zones = var.availability_zones
+  public_subnets     = var.public_subnets
+  private_subnets    = var.private_subnets
+  database_subnets   = var.database_subnets
+
+  enable_nat_gateway = var.enable_nat_gateway
+  single_nat_gateway = var.single_nat_gateway
+}

@@ -1,5 +1,5 @@
 project     = "ihomelabs"
-environment = "production"
+environment = "prod"
 region      = "us-east-1"
 
 sse_algorithm         = "AES256"

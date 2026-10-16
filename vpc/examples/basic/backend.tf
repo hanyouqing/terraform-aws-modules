@@ -17,6 +17,6 @@ terraform {
     region               = "us-east-1"
     encrypt              = true
     use_lockfile         = true
-    workspace_key_prefix = "env:development"
+    workspace_key_prefix = "env:dev"
   }
 }

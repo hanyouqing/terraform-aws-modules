@@ -4,7 +4,7 @@ resource "aws_acm_certificate" "environment" {
   domain_name       = "${var.environment}.${var.domain}"
   validation_method = "DNS"
 
-  subject_alternative_names = var.environment == "production" ? [
+  subject_alternative_names = var.environment == "prod" ? [
     "${var.environment}.${var.domain}",
     "*.${var.environment}.${var.domain}",
     "*.${var.domain}"
@@ -29,7 +29,7 @@ resource "aws_acm_certificate" "environment" {
 # DNS validation records for ACM certificate
 # These records must be created in the public hosted zone for ACM to validate the certificate
 # IMPORTANT: Ensure the public hosted zone's NS records are configured in the parent domain
-# (e.g., if domain is "development.example.com", add NS records for "development" 
+# (e.g., if domain is "dev.example.com", add NS records for "dev" 
 # in the "example.com" hosted zone)
 resource "aws_route53_record" "certificate_validation" {
   for_each = var.domain != null ? {
@@ -62,7 +62,7 @@ resource "aws_route53_record" "certificate_validation" {
 #
 # If validation fails, check:
 # - Are NS records configured in parent domain? (use: terraform output hosted_zone_name_servers)
-# - Can you resolve the validation record? (dig TXT _acme-challenge.development.example.com)
+# - Can you resolve the validation record? (dig TXT _acme-challenge.dev.example.com)
 # - Is the public hosted zone accessible from the internet?
 resource "aws_acm_certificate_validation" "environment" {
   count = var.domain != null ? 1 : 0

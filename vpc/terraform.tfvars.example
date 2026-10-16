@@ -1,7 +1,7 @@
 # ==============================================================================
 # Shared Variables (Tags, Name, etc.)
 # ==============================================================================
-environment = "production"
+environment = "prod"
 project     = "ihomelabs"
 region      = "ap-southeast-1"
 
@@ -80,7 +80,7 @@ allowlist_ipv4_blocks = [
   },
   {
     cidr        = "13.212.31.253/32"
-    description = "jump-production-1|AWS-SG|Web3Ops"
+    description = "jump-prod-1|AWS-SG|Web3Ops"
   },
   {
     cidr        = "103.88.46.250/32"

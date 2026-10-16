@@ -78,7 +78,7 @@ locals {
     )
   } : {}
 
-  # Project-based DNS name for jump and gitlab (e.g., jump.production.example.com)
+  # Project-based DNS name for jump and gitlab (e.g., jump.prod.example.com)
   project_dns_name = local.dns_enabled && (var.enable_jump || var.gitlab_enabled) ? "${var.project}.${var.environment}.${local.base_domain}" : null
 
   private_hosted_zone_name = try(local.vpc_remote.private_hosted_zone_name, null)
@@ -303,7 +303,7 @@ locals {
     for hostname, instance in local.instances_config : hostname => {
       hostname = instance.hostname
       # Generate name based on instance_count
-      # Always append index suffix, even for single instance (e.g., "ec2-basic-development-1")
+      # Always append index suffix, even for single instance (e.g., "ec2-basic-dev-1")
       # Extract index from hostname by removing the prefix pattern
       name = var.instance_count > 0 ? (
         # Extract index from hostname

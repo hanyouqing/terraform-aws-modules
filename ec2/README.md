@@ -44,10 +44,10 @@ A production-ready Terraform module for creating AWS EC2 instances running Ubunt
 
 - **VPC module must be deployed first** - This module uses the VPC module's remote state to get network resources (subnets, security groups, allowlist)
 - AWS credentials configured with appropriate permissions
-- Terraform >= 1.14
-- AWS Provider >= 6.28
+- Terraform >= 1.16
+- AWS Provider ~> 6.68
 - **EC2 Key Pair for SSH access**:
-  - **Option 1 (Recommended)**: Place your SSH public key at `~/.ssh/{name_prefix}-{environment}.pub` (e.g., `~/.ssh/ec2-production.pub`) - it will be automatically uploaded to AWS
+  - **Option 1 (Recommended)**: Place your SSH public key at `~/.ssh/{name_prefix}-{environment}.pub` (e.g., `~/.ssh/ec2-prod.pub`) - it will be automatically uploaded to AWS
   - **Option 2**: Manually specify `key_name` variable with an existing EC2 Key Pair name
 - **Route53 Hosted Zone**: VPC module domain will be used if available, otherwise uses `domain` variable (optional) for DNS records
 
@@ -57,7 +57,7 @@ EC2 instances are deployed in the VPC's public or private subnet with:
 - **Network**: Uses VPC module's public subnet (automatically selected from VPC remote state)
 - **Public IP address**: For direct SSH access
 - **IPv6 Support**: Optional IPv6 addressing (requires subnet to have IPv6 CIDR block, default: disabled)
-- **DNS Records**: Route53 A records automatically created (format: `{name_prefix}-{number}.{environment}.{domain}`, e.g., `ec2-1.production.example.com`)
+- **DNS Records**: Route53 A records automatically created (format: `{name_prefix}-{number}.{environment}.{domain}`, e.g., `ec2-1.prod.example.com`)
 - **Security Group**: 
   - SSH (22): From VPC allowlist or anywhere
   - HTTP (80): From VPC allowlist or anywhere (when JumpServer enabled)
@@ -82,7 +82,7 @@ module "ec2" {
   source = "path/to/ec2"
 
   project     = "my-project"
-  environment = "testing"
+  environment = "test"
   region      = "us-east-1"
 
   vpc_remote_state_bucket = "my-terraform-state-bucket"
@@ -111,7 +111,7 @@ module "ec2" {
   source = "path/to/ec2"
 
   project     = "my-project"
-  environment = "production"
+  environment = "prod"
   region      = "us-east-1"
 
   vpc_remote_state_bucket = "my-terraform-state-bucket"
@@ -149,7 +149,7 @@ module "ec2" {
   source = "path/to/ec2"
 
   project     = "my-project"
-  environment = "development"
+  environment = "dev"
   region      = "us-east-1"
 
   vpc_remote_state_bucket = "my-terraform-state-bucket"
@@ -178,7 +178,7 @@ module "ec2" {
   source = "path/to/ec2"
 
   project     = "my-project"
-  environment = "production"
+  environment = "prod"
   region      = "us-east-1"
 
   vpc_remote_state_bucket = "my-terraform-state-bucket"
@@ -211,7 +211,7 @@ module "ec2" {
   source = "path/to/ec2"
 
   project     = "my-project"
-  environment = "production"
+  environment = "prod"
   region      = "us-east-1"
 
   vpc_remote_state_bucket = "my-terraform-state-bucket"
@@ -270,28 +270,28 @@ See the [examples](./examples/) directory for ready-to-use configurations:
   - Automatic HTTPS with ACM certificate from VPC
   - HTTP to HTTPS redirect
   - Improved security and compliance
-- Disable termination protection by default (can be enabled for production)
+- Disable termination protection by default (can be enabled for prod)
 - For production, consider upgrading instance types and enabling additional features
 
 ## Requirements
 
 | Name | Version |
 |------|---------|
-| terraform | >= 1.14 |
-| aws | ~> 6.28 |
+| terraform | >= 1.16 |
+| aws | ~> 6.68 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| aws | ~> 6.28 |
+| aws | ~> 6.68 |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | project | Project name | `string` | `""` | no |
-| environment | Environment name (development, testing, staging, production) | `string` | n/a | yes |
+| environment | Environment name (dev, test, stg, prod) | `string` | n/a | yes |
 | region | AWS region | `string` | `"us-east-1"` | no |
 | vpc_remote_state_bucket | S3 bucket name for VPC remote state | `string` | n/a | yes |
 | vpc_remote_state_key | Remote state key for VPC module | `string` | `"vpc/terraform.tfstate"` | no |
@@ -552,7 +552,7 @@ EC2 Jump Server
    - **JumpServer**: Use `t3.small` instead of `t3.medium` (50% cost reduction, ~$15/month savings)
    - **GitLab**: Use `t3.medium` instead of `t3.large` (50% cost reduction, ~$30/month savings)
    - Monitor CPU/memory usage and right-size based on actual needs
-   - Use `t3.micro` for development/testing environments
+   - Use `t3.micro` for development/test environments
 
 2. **Storage Optimization**:
    - Start with minimal EBS volumes (20GB for JumpServer, 30GB for GitLab)
@@ -620,7 +620,7 @@ When `jumpserver_enabled = true`, the module uses `files/jumpserver.ubuntu-24.04
 
 ## Module Information
 
-This module uses the [terraform-aws-modules/ec2-instance/aws](https://github.com/terraform-aws-modules/terraform-aws-ec2-instance) module version ~> 6.1, which is a community-maintained module following AWS best practices.
+This is a first-party module in this repository (not a wrapper around an external Registry module). Resource APIs follow AWS provider documentation and this project's secure-by-default conventions. See root [NOTICE](../NOTICE) for licensing and attribution.
 
 ## Troubleshooting
 
@@ -676,9 +676,9 @@ This module uses the [terraform-aws-modules/ec2-instance/aws](https://github.com
 
 **Option 1: Using auto-uploaded SSH key (recommended)**
 ```hcl
-# Place your SSH public key at ~/.ssh/jump-{environment}.pub (e.g., ~/.ssh/jump-production.pub)
-# It will be automatically uploaded as EC2 Key Pair named: devops-jump-testing (or <project>-jump-<environment> if project is overridden)
-environment = "testing"
+# Place your SSH public key at ~/.ssh/jump-{environment}.pub (e.g., ~/.ssh/jump-prod.pub)
+# It will be automatically uploaded as EC2 Key Pair named: devops-jump-test (or <project>-jump-<environment> if project is overridden)
+environment = "test"
 region      = "ap-southeast-1"
 instance_type = "t3.micro"
 # key_name is optional - will use auto-uploaded key if ~/.ssh/jump-{environment}.pub exists
@@ -689,7 +689,7 @@ enable_termination_protection = false
 
 **Option 2: Using manually specified key**
 ```hcl
-environment = "testing"
+environment = "test"
 region      = "ap-southeast-1"
 instance_type = "t3.micro"
 key_name   = "my-ec2-key"  # Existing EC2 Key Pair name
@@ -700,14 +700,14 @@ enable_termination_protection = false
 
 ### Production Environment Configuration
 ```hcl
-environment                 = "production"
+environment                 = "prod"
 region                      = "ap-southeast-1"
 instance_type              = "t3.small"
 key_name                   = "my-ec2-key"
 enable_monitoring          = true
 ebs_volume_size            = 20
 enable_termination_protection = true
-hostname                   = "jump-production"
+hostname                   = "jump-prod"
 cost_center                = "operations"
 ```
 
@@ -727,7 +727,7 @@ instance_defaults = {
 }
 
 instance_overrides = {
-  "jump-production-1" = {
+  "jump-prod-1" = {
     instance_type = "t3.medium"
   }
 }
@@ -893,12 +893,12 @@ ssh -i ~/.ssh/jump-{environment} ubuntu@<jump-server-ip>
 
 # Get RDS master password from Secrets Manager
 aws secretsmanager get-secret-value \
-  --secret-id arn:aws:secretsmanager:ap-southeast-1:xxxxx:secret:web3-production-rds-master-password-tl1WvX \
+  --secret-id arn:aws:secretsmanager:ap-southeast-1:xxxxx:secret:web3-prod-rds-master-password-tl1WvX \
   --query SecretString --output text | jq .
 
 # Or get password only
 aws secretsmanager get-secret-value \
-  --secret-id arn:aws:secretsmanager:ap-southeast-1:xxxxx:secret:web3-production-rds-master-password-tl1WvX \
+  --secret-id arn:aws:secretsmanager:ap-southeast-1:xxxxx:secret:web3-prod-rds-master-password-tl1WvX \
   --query SecretString --output text | jq -r .password
 
 # List all RDS-related secrets
@@ -1019,7 +1019,7 @@ Contributions are welcome! Please ensure:
 
 ## License
 
-This module is licensed under the Apache License 2.0. See [LICENSE](../LICENSE) for details.
+Apache License 2.0 — see root [LICENSE](../LICENSE) and [NOTICE](../NOTICE). Independent original module (not a verbatim copy of third-party module source).
 
 ## References
 
@@ -1033,8 +1033,8 @@ This module is licensed under the Apache License 2.0. See [LICENSE](../LICENSE) 
 
 | Name | Version |
 | ---- | ------- |
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.14.2 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.28 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.16 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.68 |
 | <a name="requirement_local"></a> [local](#requirement\_local) | ~> 2.5 |
 | <a name="requirement_random"></a> [random](#requirement\_random) | ~> 3.6 |
 
@@ -1042,9 +1042,9 @@ This module is licensed under the Apache License 2.0. See [LICENSE](../LICENSE) 
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.63.0 |
-| <a name="provider_local"></a> [local](#provider\_local) | 2.9.0 |
-| <a name="provider_random"></a> [random](#provider\_random) | 3.9.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.68.0 |
+| <a name="provider_local"></a> [local](#provider\_local) | 2.9.1 |
+| <a name="provider_random"></a> [random](#provider\_random) | 3.9.1 |
 | <a name="provider_terraform"></a> [terraform](#provider\_terraform) | n/a |
 
 ## Modules
@@ -1193,7 +1193,7 @@ No modules.
 | <a name="input_enable_rds"></a> [enable\_rds](#input\_enable\_rds) | Enable RDS access permissions (Secrets Manager and RDS describe). When enabled, allows EC2 instance to access RDS secrets and describe RDS instances. | `bool` | `false` | no |
 | <a name="input_enable_ssm_session_manager"></a> [enable\_ssm\_session\_manager](#input\_enable\_ssm\_session\_manager) | Enable AWS Systems Manager Session Manager for secure, SSH-free access to instances. When enabled, automatically attaches AmazonSSMManagedInstanceCore policy and ensures SSM Agent is running. This provides a more secure alternative to SSH. | `bool` | `false` | no |
 | <a name="input_enable_termination_protection"></a> [enable\_termination\_protection](#input\_enable\_termination\_protection) | Enable termination protection for the instance | `bool` | `false` | no |
-| <a name="input_environment"></a> [environment](#input\_environment) | Environment name (development, testing, staging, production) | `string` | n/a | yes |
+| <a name="input_environment"></a> [environment](#input\_environment) | Environment name (dev, test, stg, prod) | `string` | n/a | yes |
 | <a name="input_gitlab_enabled"></a> [gitlab\_enabled](#input\_gitlab\_enabled) | Enable GitLab CE installation on instances. When enabled, automatically deploys GitLab via userdata and configures security group rules | `bool` | `false` | no |
 | <a name="input_gitlab_external_url"></a> [gitlab\_external\_url](#input\_gitlab\_external\_url) | GitLab external URL (e.g., http://gitlab.example.com or https://gitlab.example.com). Used for GitLab configuration | `string` | `"http://gitlab.example.com"` | no |
 | <a name="input_gitlab_http_port"></a> [gitlab\_http\_port](#input\_gitlab\_http\_port) | GitLab HTTP port | `number` | `80` | no |
@@ -1217,7 +1217,7 @@ No modules.
 | <a name="input_iam_role_policies"></a> [iam\_role\_policies](#input\_iam\_role\_policies) | Map of additional IAM policies to attach to the IAM role. Format: { policy\_name => policy\_json } | `map(string)` | `{}` | no |
 | <a name="input_iam_role_policy_arns"></a> [iam\_role\_policy\_arns](#input\_iam\_role\_policy\_arns) | List of IAM policy ARNs to attach to the IAM role | `list(string)` | `[]` | no |
 | <a name="input_iam_secrets_arns"></a> [iam\_secrets\_arns](#input\_iam\_secrets\_arns) | Secrets Manager ARNs the instance may read. Empty uses project/environment + rds* patterns. | `list(string)` | `[]` | no |
-| <a name="input_instance_count"></a> [instance\_count](#input\_instance\_count) | Number of EC2 instances to create. If set, instances will be generated automatically using instance\_defaults. The instances map will use hostname as the key (e.g., 'ec2-production-1', 'ec2-production-2'). Recommended approach for multiple instances. | `number` | `0` | no |
+| <a name="input_instance_count"></a> [instance\_count](#input\_instance\_count) | Number of EC2 instances to create. If set, instances will be generated automatically using instance\_defaults. The instances map will use hostname as the key (e.g., 'ec2-prod-1', 'ec2-prod-2'). Recommended approach for multiple instances. | `number` | `0` | no |
 | <a name="input_instance_defaults"></a> [instance\_defaults](#input\_instance\_defaults) | Default configuration for instances when using instance\_count. Individual instances can override these defaults via instance\_overrides. | <pre>object({<br/>    instance_type                 = optional(string, null)<br/>    key_name                      = optional(string, null)<br/>    hostname_prefix               = optional(string, null)<br/>    subnet_id                     = optional(string, null)<br/>    subnet_type                   = optional(string, null)<br/>    associate_public_ip           = optional(bool, null)<br/>    enable_monitoring             = optional(bool, false)<br/>    ebs_volume_size               = optional(number, null)<br/>    ebs_volume_type               = optional(string, "gp3")<br/>    ebs_encrypted                 = optional(bool, true)<br/>    ebs_kms_key_id                = optional(string, null)<br/>    enable_termination_protection = optional(bool, false)<br/>    metadata_options = optional(object({<br/>      http_endpoint               = optional(string, "enabled")<br/>      http_tokens                 = optional(string, "required")<br/>      http_put_response_hop_limit = optional(number, 2)<br/>      instance_metadata_tags      = optional(string, "enabled")<br/>    }), {})<br/>    user_data                   = optional(string, null)<br/>    user_data_replace_on_change = optional(bool, true)<br/>    tags                        = optional(map(string), {})<br/>  })</pre> | `{}` | no |
 | <a name="input_instance_overrides"></a> [instance\_overrides](#input\_instance\_overrides) | Map of instance-specific overrides. Key is hostname, value is instance configuration object that will override instance\_defaults. | <pre>map(object({<br/>    instance_type                 = optional(string, null)<br/>    key_name                      = optional(string, null)<br/>    subnet_id                     = optional(string, null)<br/>    subnet_type                   = optional(string, null)<br/>    associate_public_ip           = optional(bool, null)<br/>    enable_monitoring             = optional(bool, null)<br/>    ebs_volume_size               = optional(number, null)<br/>    ebs_volume_type               = optional(string, null)<br/>    ebs_encrypted                 = optional(bool, null)<br/>    ebs_kms_key_id                = optional(string, null)<br/>    enable_termination_protection = optional(bool, null)<br/>    metadata_options = optional(object({<br/>      http_endpoint               = optional(string, "enabled")<br/>      http_tokens                 = optional(string, "required")<br/>      http_put_response_hop_limit = optional(number, 2)<br/>      instance_metadata_tags      = optional(string, "enabled")<br/>    }), null)<br/>    user_data                   = optional(string, null)<br/>    user_data_replace_on_change = optional(bool, null)<br/>    tags                        = optional(map(string), {})<br/>  }))</pre> | `{}` | no |
 | <a name="input_instance_type"></a> [instance\_type](#input\_instance\_type) | EC2 instance type. Defaults to t3.micro for general use, t3.medium when jump server is enabled, t3.large when GitLab is enabled | `string` | `null` | no |
@@ -1240,7 +1240,7 @@ No modules.
 | <a name="input_jump_ssh_port"></a> [jump\_ssh\_port](#input\_jump\_ssh\_port) | Jump server SSH port | `number` | `22` | no |
 | <a name="input_jump_version"></a> [jump\_version](#input\_jump\_version) | Jump server version to install (e.g., v2.28.8) | `string` | `"v2.28.8"` | no |
 | <a name="input_key_name"></a> [key\_name](#input\_key\_name) | Name of the AWS EC2 Key Pair to use for SSH access (optional: if key\_path is provided and file exists, it will be automatically uploaded and used as default) | `string` | `null` | no |
-| <a name="input_key_path"></a> [key\_path](#input\_key\_path) | Path to SSH public key file (e.g., ~/.ssh/ec2-production.pub). If provided and file exists with non-empty content, will automatically create EC2 Key Pair. Recommended format: ~/.ssh/{name\_prefix}-{environment}.pub where {environment} matches the environment variable value | `string` | `null` | no |
+| <a name="input_key_path"></a> [key\_path](#input\_key\_path) | Path to SSH public key file (e.g., ~/.ssh/ec2-prod.pub). If provided and file exists with non-empty content, will automatically create EC2 Key Pair. Recommended format: ~/.ssh/{name\_prefix}-{environment}.pub where {environment} matches the environment variable value | `string` | `null` | no |
 | <a name="input_metadata_options"></a> [metadata\_options](#input\_metadata\_options) | Instance metadata options | <pre>object({<br/>    http_endpoint               = optional(string, "enabled")<br/>    http_tokens                 = optional(string, "required")<br/>    http_put_response_hop_limit = optional(number, 2)<br/>    instance_metadata_tags      = optional(string, "enabled")<br/>  })</pre> | `{}` | no |
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | Prefix for resource names (e.g., 'web', 'app', 'ec2'). Defaults to 'ec2' | `string` | `"ec2"` | no |
 | <a name="input_netbird_enabled"></a> [netbird\_enabled](#input\_netbird\_enabled) | Enable NetBird VPN client installation on instances. When enabled, automatically installs NetBird and connects to the NetBird network using the setup key | `bool` | `false` | no |
@@ -1269,7 +1269,7 @@ No modules.
 | <a name="input_vpc_id"></a> [vpc\_id](#input\_vpc\_id) | VPC ID. Required when vpc\_remote\_state\_bucket is null. | `string` | `null` | no |
 | <a name="input_vpc_remote_state_bucket"></a> [vpc\_remote\_state\_bucket](#input\_vpc\_remote\_state\_bucket) | S3 bucket for VPC remote state. Optional when vpc\_id and subnet IDs are passed directly. | `string` | `null` | no |
 | <a name="input_vpc_remote_state_key"></a> [vpc\_remote\_state\_key](#input\_vpc\_remote\_state\_key) | Remote state key for VPC module. Must match the key in your VPC module's backend.tf configuration. Example: 'ACCOUNT/terraform-aws-modules:vpc/examples/basic/terraform.tfstate' | `string` | `"vpc/terraform.tfstate"` | no |
-| <a name="input_vpc_remote_state_workspace_key_prefix"></a> [vpc\_remote\_state\_workspace\_key\_prefix](#input\_vpc\_remote\_state\_workspace\_key\_prefix) | Workspace key prefix for VPC remote state. Must match the workspace\_key\_prefix in your VPC module's backend.tf configuration. Example: 'env:development' or 'env:' | `string` | `"env:"` | no |
+| <a name="input_vpc_remote_state_workspace_key_prefix"></a> [vpc\_remote\_state\_workspace\_key\_prefix](#input\_vpc\_remote\_state\_workspace\_key\_prefix) | Workspace key prefix for VPC remote state. Must match the workspace\_key\_prefix in your VPC module's backend.tf configuration. Example: 'env:dev' or 'env:' | `string` | `"env:"` | no |
 
 ## Outputs
 
@@ -1307,7 +1307,7 @@ No modules.
 | <a name="output_elb_zone_id"></a> [elb\_zone\_id](#output\_elb\_zone\_id) | Zone ID of the Classic Load Balancer |
 | <a name="output_gitlab_access_url"></a> [gitlab\_access\_url](#output\_gitlab\_access\_url) | GitLab web access URL (HTTP/HTTPS) - uses external\_url if set, otherwise DNS name or IP address |
 | <a name="output_gitlab_enabled"></a> [gitlab\_enabled](#output\_gitlab\_enabled) | Whether GitLab is enabled on the EC2 instance |
-| <a name="output_gitlab_https_url"></a> [gitlab\_https\_url](#output\_gitlab\_https\_url) | GitLab HTTPS access URL - uses project-based DNS name (e.g., gitlab.production.example.com) if ALB and DNS are enabled with HTTPS, otherwise uses external\_url if it's HTTPS, otherwise null |
+| <a name="output_gitlab_https_url"></a> [gitlab\_https\_url](#output\_gitlab\_https\_url) | GitLab HTTPS access URL - uses project-based DNS name (e.g., gitlab.prod.example.com) if ALB and DNS are enabled with HTTPS, otherwise uses external\_url if it's HTTPS, otherwise null |
 | <a name="output_iam_instance_profile_name"></a> [iam\_instance\_profile\_name](#output\_iam\_instance\_profile\_name) | Name of the IAM instance profile attached to instances |
 | <a name="output_iam_role_arn"></a> [iam\_role\_arn](#output\_iam\_role\_arn) | ARN of the IAM role attached to instances |
 | <a name="output_instance_arn"></a> [instance\_arn](#output\_instance\_arn) | ARN of the first EC2 instance |
@@ -1328,7 +1328,7 @@ No modules.
 | <a name="output_jump_db_password"></a> [jump\_db\_password](#output\_jump\_db\_password) | Jump server database password (sensitive) |
 | <a name="output_jump_dns_names"></a> [jump\_dns\_names](#output\_jump\_dns\_names) | [DEPRECATED] Map of DNS names for EC2 instances. Use dns\_names instead. |
 | <a name="output_jump_enabled"></a> [jump\_enabled](#output\_jump\_enabled) | Whether jump server is enabled on the EC2 instance |
-| <a name="output_jump_https_url"></a> [jump\_https\_url](#output\_jump\_https\_url) | Jump server HTTPS access URL - uses project-based DNS name (e.g., jump.production.example.com) if ALB and DNS are enabled with HTTPS, otherwise null |
+| <a name="output_jump_https_url"></a> [jump\_https\_url](#output\_jump\_https\_url) | Jump server HTTPS access URL - uses project-based DNS name (e.g., jump.prod.example.com) if ALB and DNS are enabled with HTTPS, otherwise null |
 | <a name="output_jump_instance_id"></a> [jump\_instance\_id](#output\_jump\_instance\_id) | [DEPRECATED] ID of the first EC2 instance. Use instance\_id instead. |
 | <a name="output_jump_instance_ids"></a> [jump\_instance\_ids](#output\_jump\_instance\_ids) | [DEPRECATED] Map of instance IDs by instance name. Use instance\_ids instead. |
 | <a name="output_jump_instance_private_ip"></a> [jump\_instance\_private\_ip](#output\_jump\_instance\_private\_ip) | [DEPRECATED] Private IP address of the first EC2 instance. Use instance\_private\_ip instead. |

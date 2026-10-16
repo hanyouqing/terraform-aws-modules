@@ -33,7 +33,7 @@ module "tfstate" {
   source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//tfstate?ref=main"
 
   project     = "ihomelabs"
-  environment = "development"
+  environment = "dev"
   region      = "us-east-1"
 
   create_iam_user       = false
@@ -45,19 +45,23 @@ module "tfstate" {
 
 S3 and DynamoDB incur small storage/request charges. Keep noncurrent version expiration enabled to limit cost.
 
+## License
+
+Apache License 2.0 — see root [LICENSE](../LICENSE) and [NOTICE](../NOTICE). Independent original module (not a verbatim copy of third-party module source).
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
 | ---- | ------- |
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.14.2 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.28 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.16 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.68 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.63.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.68.0 |
 
 ## Modules
 
@@ -92,7 +96,7 @@ No modules.
 | <a name="input_enable_public_access_block"></a> [enable\_public\_access\_block](#input\_enable\_public\_access\_block) | Enable S3 public access block (all four settings) | `bool` | `true` | no |
 | <a name="input_enable_server_side_encryption"></a> [enable\_server\_side\_encryption](#input\_enable\_server\_side\_encryption) | Enable server-side encryption for S3 bucket | `bool` | `true` | no |
 | <a name="input_enable_versioning"></a> [enable\_versioning](#input\_enable\_versioning) | Enable versioning for S3 bucket | `bool` | `true` | no |
-| <a name="input_environment"></a> [environment](#input\_environment) | Environment name (development, testing, staging, production) | `string` | n/a | yes |
+| <a name="input_environment"></a> [environment](#input\_environment) | Environment name (dev, test, stg, prod) | `string` | n/a | yes |
 | <a name="input_kms_key_id"></a> [kms\_key\_id](#input\_kms\_key\_id) | KMS key ID/ARN for encryption (required when sse\_algorithm is aws:kms) | `string` | `null` | no |
 | <a name="input_noncurrent_version_expiration_days"></a> [noncurrent\_version\_expiration\_days](#input\_noncurrent\_version\_expiration\_days) | Days after which non-current versions are deleted | `number` | `90` | no |
 | <a name="input_owner"></a> [owner](#input\_owner) | Owner tag for resources | `string` | `null` | no |

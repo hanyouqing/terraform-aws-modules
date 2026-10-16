@@ -6,11 +6,11 @@ variable "project" {
 variable "environment" {
   description = "Environment name"
   type        = string
-  default     = "development"
+  default     = "dev"
 
   validation {
-    condition     = contains(["development", "testing", "staging", "production"], var.environment)
-    error_message = "Environment must be one of: development, testing, staging, production."
+    condition     = contains(["dev", "test", "stg", "prod"], var.environment)
+    error_message = "Environment must be one of: dev, test, stg, prod."
   }
 }
 

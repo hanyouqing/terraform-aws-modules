@@ -1,5 +1,5 @@
 project     = "ihomelabs"
-environment = "development"
+environment = "dev"
 region      = "us-east-1"
 vpc_id      = "vpc-aaaaaaaa"
 subnet_ids  = ["subnet-aaaaaaaa", "subnet-bbbbbbbb"]

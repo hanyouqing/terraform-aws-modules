@@ -1,0 +1,19 @@
+# Pure-TF consumer of the vpc module (infra-cli stacks layout).
+#   infra tf -e stg -s platform/networking
+
+module "vpc" {
+  source = "../../../..//vpc"
+
+  project     = var.project
+  environment = var.environment
+  region      = var.region
+
+  vpc_cidr           = var.vpc_cidr
+  availability_zones = var.availability_zones
+  public_subnets     = var.public_subnets
+  private_subnets    = var.private_subnets
+  database_subnets   = var.database_subnets
+
+  enable_nat_gateway = var.enable_nat_gateway
+  single_nat_gateway = var.single_nat_gateway
+}

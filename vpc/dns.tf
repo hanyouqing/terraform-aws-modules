@@ -17,7 +17,7 @@ resource "aws_route53_zone" "public" {
 
 # Private Route53 Hosted Zone (for internal services like Redis, Database, etc.)
 # Automatically created when domain is specified
-# Uses the same domain as public hosted zone (e.g., development.example.com)
+# Uses the same domain as public hosted zone (e.g., dev.example.com)
 # This allows creating CNAME/ALIAS records for internal services within the same domain
 # The private zone is associated with the VPC and only accessible from within the VPC
 resource "aws_route53_zone" "private" {

@@ -56,7 +56,7 @@ terraform apply
 Before using these examples, ensure you have:
 
 1. **AWS CLI** configured with appropriate credentials
-2. **Terraform** >= 1.14 installed
+2. **Terraform** >= 1.16 installed
 3. **AWS Account** with sufficient permissions to create VPC resources
 4. **Domain name** (optional, only if using Route 53 hosted zone in complete example)
 
@@ -81,7 +81,7 @@ The basic example requires minimal configuration:
 
 - `region`: AWS region
 - `project`: Project name
-- `environment`: Environment name (testing, staging, production)
+- `environment`: Environment name (test, stg, prod)
 - `vpc_cidr`: CIDR block for VPC
 
 ### Complete Example
@@ -136,3 +136,13 @@ After deploying the VPC:
 - Check the main [README.md](../README.md) for detailed documentation
 - Review AWS VPC documentation for service-specific issues
 - Check Terraform AWS provider documentation for resource-specific issues
+
+### infra-cli wiring (`infra-cli/`)
+
+Copy-paste snippets for a live `INFRA_REPO` (env-first Terragrunt + optional
+`terraform/stacks`). See [infra-cli/README.md](./infra-cli/README.md).
+
+```bash
+infra tg plan -e dev -s personal/us-east-1/vpc
+infra tf -e stg -s platform/networking
+```

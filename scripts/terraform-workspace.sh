@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Terraform Workspace Management Script
 # Usage: terraform-workspace.sh -e <environment>
-# Valid environments: development, testing, staging, production
+# Valid environments: dev, test, stg, prod
 
 set -euo pipefail
 
-VALID_ENVIRONMENTS=("development" "testing" "staging" "production")
+VALID_ENVIRONMENTS=("dev" "test" "stg" "prod")
 
 usage() {
   echo "Usage: $0 -e <environment>"

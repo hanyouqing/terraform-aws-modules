@@ -111,7 +111,7 @@ output "base_domain" {
 }
 
 output "domain_name" {
-  description = "Full domain name for the environment (e.g., production.example.com)"
+  description = "Full domain name for the environment (e.g., prod.example.com)"
   value       = module.vpc.domain_name
 }
 

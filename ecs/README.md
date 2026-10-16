@@ -16,19 +16,23 @@ Creates an Amazon ECS cluster with Fargate capacity providers and Container Insi
 | [basic](./examples/basic/) | Fargate cluster + log group |
 | [complete](./examples/complete/) | Insights + mixed capacity strategy |
 
+## License
+
+Apache License 2.0 — see root [LICENSE](../LICENSE) and [NOTICE](../NOTICE). Independent original module (not a verbatim copy of third-party module source).
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
 | ---- | ------- |
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.14.2 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.28 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.16 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.68 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.63.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.68.0 |
 
 ## Modules
 
@@ -51,7 +55,7 @@ No modules.
 | <a name="input_default_capacity_provider_strategy"></a> [default\_capacity\_provider\_strategy](#input\_default\_capacity\_provider\_strategy) | Default capacity provider strategy | <pre>list(object({<br/>    capacity_provider = string<br/>    weight            = number<br/>    base              = optional(number, 0)<br/>  }))</pre> | <pre>[<br/>  {<br/>    "base": 1,<br/>    "capacity_provider": "FARGATE",<br/>    "weight": 1<br/>  }<br/>]</pre> | no |
 | <a name="input_enable_container_insights"></a> [enable\_container\_insights](#input\_enable\_container\_insights) | Enable CloudWatch Container Insights | `bool` | `true` | no |
 | <a name="input_enable_fargate_capacity_providers"></a> [enable\_fargate\_capacity\_providers](#input\_enable\_fargate\_capacity\_providers) | Associate FARGATE and FARGATE\_SPOT capacity providers | `bool` | `true` | no |
-| <a name="input_environment"></a> [environment](#input\_environment) | Environment name (development, testing, staging, production) | `string` | n/a | yes |
+| <a name="input_environment"></a> [environment](#input\_environment) | Environment name (dev, test, stg, prod) | `string` | n/a | yes |
 | <a name="input_execute_command_logging"></a> [execute\_command\_logging](#input\_execute\_command\_logging) | ECS Exec logging configuration mode: NONE, DEFAULT, or OVERRIDE | `string` | `"DEFAULT"` | no |
 | <a name="input_log_retention_in_days"></a> [log\_retention\_in\_days](#input\_log\_retention\_in\_days) | Log retention days | `number` | `30` | no |
 | <a name="input_project"></a> [project](#input\_project) | Project name used in default tags | `string` | n/a | yes |

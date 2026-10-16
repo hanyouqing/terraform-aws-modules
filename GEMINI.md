@@ -10,6 +10,15 @@ Create a suite of **production-ready**, **secure**, and **cost-aware** Terraform
 - **Free Tier / Cost Aware**: Prefer cost-optimized defaults for non-production; document Free Tier and cost implications in module READMEs.
 - **Terragrunt Friendly**: Clean inputs/outputs; **no `provider` blocks inside modules**.
 
+## 1.1 Licensing & originality (hard rules)
+
+- License: **Apache License 2.0** (`LICENSE` + `NOTICE`). Copyright: Youqing Han.
+- This project is **not** a fork/mirror of https://github.com/terraform-aws-modules and must not claim affiliation or endorsement.
+- **Never paste** upstream module HCL, README prose, examples, or scripts verbatim. Re-implement with this repo's map/`for_each` APIs and original docs.
+- Module READMEs: describe *this* module's behavior; do not claim "uses terraform-aws-modules/…" unless the module truly `source`s that Registry module.
+- Third-party runtime artifacts (e.g. official Datadog forwarder zip) stay under their own terms; do not vendor proprietary blobs into git.
+- When adding Python/helpers, include `SPDX-License-Identifier: Apache-2.0` at the top.
+
 ## 2. Module Structure
 
 Each module must follow this directory structure:
@@ -118,8 +127,8 @@ Every module exposes at least: `project`, `environment`, `tags`.
 
 Keep these in sync across root README, Makefile, CI, `.terraform-version`, and every `versions.tf`:
 
-- **Terraform**: `>= 1.14.2` (`.terraform-version` = `1.14.2`)
-- **AWS provider**: `~> 6.28`
+- **Terraform**: `>= 1.16` (`.terraform-version` = `1.16.5`)
+- **AWS provider**: `~> 6.68`
 - **Terragrunt** (docs/CI): `>= 0.55`
 
 ## 8. Terragrunt
@@ -139,11 +148,11 @@ Keep these in sync across root README, Makefile, CI, `.terraform-version`, and e
 
 - IMDSv2 on; EBS encryption preferred; prefer SSM over public SSH; no embedded provider.
 - IAM: Describe* may require `Resource="*"` (AWS limitation); scope Secrets/ECR/EKS/ECS/KMS/Logs by ARN. ECR push and ECS mutations off by default.
-- ALB/ELB ingress CIDRs default empty; production forbids `0.0.0.0/0` unless `allow_public_lb_ingress = true`.
+- ALB/ELB ingress CIDRs default empty; prod forbids `0.0.0.0/0` unless `allow_public_lb_ingress = true`.
 
 ### eks
 
-- Private API preferred; production requires KMS secrets encryption and private endpoint.
+- Private API preferred; prod requires KMS secrets encryption and private endpoint.
 
 ### ecs
 
@@ -153,14 +162,32 @@ Keep these in sync across root README, Makefile, CI, `.terraform-version`, and e
 
 - Bootstrap S3 + DynamoDB; IAM user/access keys optional (prefer roles); document import/bootstrap flow.
 
-### s3 / kms / ecr / rds / alb / iam-role / sns / cloudwatch / secrets-manager
+### s3 / kms / ecr / rds / alb / iam-role / sns / cloudwatch / secrets-manager / sqs / dynamodb / lambda / …
 
 - Prefer map + `for_each` APIs.
 - Encryption, private access, and deletion protection on by default where applicable.
+- New modules follow the same scaffold: `versions.tf` + `locals.tf` + `examples/{basic,complete}` + terraform-docs inject markers.
+
+### elasticache-acl-user
+
+- Companion to an existing replication group. Does not create the group or its user group.
+- `elasticache` is the replication group ID. `user_group_id` must already be attached to that instance (the replication group data source does not export user group IDs).
+- Password auth writes `password` to `password_ssm_parameter_name` as a new SSM SecureString, then creates the ACL user with that password. AUTH-token clusters are rejected.
 
 ### organizations
 
 - Manage accounts/OUs/SCPs; no credential variables; caller authenticates via env/SSO/assume-role.
+
+### IAM suite (`iam-*`)
+
+- Prefer SSO/OIDC over long-lived access keys (`iam-user.create_access_key` defaults false).
+- `iam-role` supports raw `assume_role_policy` or trust helpers (`trusted_services`, `trusted_principals`, `github_oidc`).
+- EKS workload identity: use `eks-pod-identity` (not IRSA duplicate).
+
+### atlantis / solutions / pricing / datadog-forwarders
+
+- Simplified vs upstream; prod Datadog should pass official forwarder zip via S3.
+- Pricing API data sources require provider region `us-east-1` (or `ap-south-1`).
 
 ---
 

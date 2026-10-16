@@ -2,6 +2,8 @@
 
 Production-ready Terraform modules for AWS, aligned with [`terraform-oci-modules`](https://github.com/hanyouqing/terraform-oci-modules) enterprise standards.
 
+Coverage goal (names/topics only): the public [terraform-aws-modules](https://github.com/orgs/terraform-aws-modules/repositories) org. This repo is an **independent original** implementation (map/`for_each` APIs, secure defaults)—not a fork, mirror, or affiliated product. See [NOTICE](./NOTICE).
+
 ## Modules
 
 ### Foundation
@@ -11,24 +13,73 @@ Production-ready Terraform modules for AWS, aligned with [`terraform-oci-modules
 | **[vpc](./vpc/)** | Multi-AZ VPC (public/private/database), endpoints, flow logs, DNS/ACM |
 | **[tfstate](./tfstate/)** | S3 + DynamoDB remote state (IAM user/keys optional) |
 | **[organizations](./organizations/)** | Accounts, OUs, SCPs |
+| **[security-group](./security-group/)** | VPC security groups (deny-by-default ingress) |
+| **[acm](./acm/)** | ACM certificates (+ optional Route53 validation) |
+| **[route53](./route53/)** | Hosted zones and records |
+| **[key-pair](./key-pair/)** | EC2 key pairs (+ optional TLS private key) |
 
-### Compute & networking
+### Compute & containers
 
 | Module | Description |
 |--------|-------------|
 | **[ec2](./ec2/)** | EC2 (+ optional JumpServer/GitLab/Netbird, ASG/ALB); least-privilege IAM |
+| **[autoscaling](./autoscaling/)** | Auto Scaling groups + launch templates |
 | **[eks](./eks/)** | EKS cluster + managed node group (private API preferred) |
+| **[eks-pod-identity](./eks-pod-identity/)** | EKS Pod Identity associations + IAM roles |
 | **[ecs](./ecs/)** | ECS cluster with Fargate capacity providers |
-| **[alb](./alb/)** | Application Load Balancer, target groups, listeners |
-| **[iam-role](./iam-role/)** | IAM roles, managed/inline policies, instance profiles |
+| **[lambda](./lambda/)** | Lambda functions (+ optional IAM role / log group) |
+| **[batch](./batch/)** | Batch compute environments, queues, job definitions |
+| **[app-runner](./app-runner/)** | App Runner services |
+| **[emr](./emr/)** | EMR clusters (Spark defaults) |
+| **[atlantis](./atlantis/)** | Atlantis on ECS Fargate (+ ALB) |
 
-### Data & containers
+### Networking & edge
+
+| Module | Description |
+|--------|-------------|
+| **[alb](./alb/)** | Application Load Balancer, target groups, listeners |
+| **[elb](./elb/)** | Classic Elastic Load Balancer |
+| **[cloudfront](./cloudfront/)** | CloudFront distributions |
+| **[global-accelerator](./global-accelerator/)** | Global Accelerator + listeners / endpoint groups |
+| **[apigateway-v2](./apigateway-v2/)** | API Gateway HTTP APIs (v2) |
+| **[transit-gateway](./transit-gateway/)** | Transit Gateway + VPC attachments |
+| **[vpn-gateway](./vpn-gateway/)** | VPN / customer gateways + connections |
+| **[network-firewall](./network-firewall/)** | Network Firewall + policies |
+| **[wafv2](./wafv2/)** | WAFv2 web ACLs (+ optional IP sets) |
+
+### Data & messaging
 
 | Module | Description |
 |--------|-------------|
 | **[s3](./s3/)** | Private encrypted buckets (map API) |
 | **[rds](./rds/)** | PostgreSQL/MySQL/MariaDB with secure defaults |
-| **[ecr](./ecr/)** | Container registries (immutable + scan-on-push) |
+| **[rds-aurora](./rds-aurora/)** | Aurora clusters (+ optional Serverless v2) |
+| **[rds-proxy](./rds-proxy/)** | RDS Proxy |
+| **[dynamodb](./dynamodb/)** | DynamoDB tables (PITR + encryption on) |
+| **[elasticache](./elasticache/)** | ElastiCache Redis replication groups / Memcached |
+| **[elasticache-acl-user](./elasticache-acl-user/)** | ElastiCache ACL users added to an existing replication group's user group |
+| **[memory-db](./memory-db/)** | MemoryDB for Redis |
+| **[redshift](./redshift/)** | Redshift clusters |
+| **[opensearch](./opensearch/)** | OpenSearch domains |
+| **[msk](./msk/)** | Managed Streaming for Kafka |
+| **[efs](./efs/)** | EFS file systems + mount targets |
+| **[fsx](./fsx/)** | FSx for Lustre |
+| **[sqs](./sqs/)** | SQS queues (+ optional DLQ) |
+| **[sns](./sns/)** | SNS topics + subscriptions |
+| **[eventbridge](./eventbridge/)** | EventBridge buses, rules, targets |
+| **[step-functions](./step-functions/)** | Step Functions state machines |
+| **[dms](./dms/)** | DMS replication instances + endpoints |
+
+### IAM suite
+
+| Module | Description |
+|--------|-------------|
+| **[iam-account](./iam-account/)** | Account alias + password policy |
+| **[iam-user](./iam-user/)** | IAM users (no access keys by default) |
+| **[iam-group](./iam-group/)** | Groups + memberships + policies |
+| **[iam-role](./iam-role/)** | Roles (+ trust helpers: services / principals / GitHub OIDC) |
+| **[iam-policy](./iam-policy/)** | Customer managed policies |
+| **[iam-oidc-provider](./iam-oidc-provider/)** | OIDC identity providers |
 
 ### Security & ops
 
@@ -36,10 +87,27 @@ Production-ready Terraform modules for AWS, aligned with [`terraform-oci-modules
 |--------|-------------|
 | **[kms](./kms/)** | Customer managed keys (rotation on) |
 | **[secrets-manager](./secrets-manager/)** | Secrets (inject values via CI, not git) |
-| **[sns](./sns/)** | Notification topics + subscriptions |
+| **[ssm-parameter](./ssm-parameter/)** | SSM Parameter Store |
 | **[cloudwatch](./cloudwatch/)** | Log groups + metric alarms |
+| **[notify-slack](./notify-slack/)** | SNS → Lambda → Slack webhook notifications |
+| **[datadog-forwarders](./datadog-forwarders/)** | Datadog log forwarder (stub or official zip) |
+| **[ecr](./ecr/)** | Container registries (immutable + scan-on-push) |
+| **[appconfig](./appconfig/)** | AppConfig applications / profiles / hosted config |
+| **[appsync](./appsync/)** | AppSync GraphQL APIs + datasources |
+| **[managed-service-prometheus](./managed-service-prometheus/)** | Amazon Managed Prometheus workspaces |
+| **[managed-service-grafana](./managed-service-grafana/)** | Amazon Managed Grafana workspaces |
+| **[solutions](./solutions/)** | CloudWatch log retention manager (Lambda + schedule) |
+| **[pricing](./pricing/)** | AWS Pricing API cost estimates (us-east-1) |
 
 Standards: **[GEMINI.md](./GEMINI.md)**. Pre-release review: **[docs/REVIEW_REPORT.md](./docs/REVIEW_REPORT.md)**.
+
+## Intentionally not mirrored
+
+| Upstream | Reason |
+|----------|--------|
+| `customer-gateway` | Covered by `vpn-gateway` |
+| `ebs-optimized`, `s3-object` | Archived upstream |
+| `.github`, `meta`, `atlantis-demo` | Org meta / demo repos |
 
 ## Quick Start
 
@@ -58,23 +126,27 @@ make fmt validate-modules docs
 # Bootstrap state once
 cd tfstate/examples/basic && terraform init && terraform apply
 
-# Configure terragrunt/personal/account.hcl, then:
-cd terragrunt/personal/us-east-1/development/vpc && terragrunt plan
+# Configure terragrunt/dev/personal/account.hcl, then:
+cd terragrunt/dev/personal/us-east-1/vpc && terragrunt plan
 ```
 
 ## Prerequisites
 
-- Terraform `>= 1.14.2`
-- AWS provider `~> 6.28`
+- Terraform `>= 1.16`
+- AWS provider `~> 6.68`
 - AWS CLI (SSO recommended)
 - Optional: Terragrunt `>= 0.55`, tflint, tfsec, terraform-docs
 
 ## Quality Gate
 
 ```bash
-make pre-commit
+make quality          # fmt + docs + validate-modules
+make install-hooks    # enable .githooks pre-commit (runs make quality)
+make pre-commit       # quality + lint
 make ci
 ```
+
+After Terraform edits, Cursor hooks (`.cursor/hooks.json`) auto-fmt/docs; agent `stop` runs the full quality gate. Git pre-commit does the same before commit.
 
 CI: [.github/workflows/ci.yml](./.github/workflows/ci.yml)
 
@@ -87,4 +159,9 @@ CI: [.github/workflows/ci.yml](./.github/workflows/ci.yml)
 
 ## License
 
-Apache License 2.0 — see [LICENSE](./LICENSE).
+Apache License 2.0 — see [LICENSE](./LICENSE) and [NOTICE](./NOTICE).
+
+- Copyright © 2025–2026 Youqing Han
+- Independent of the community `terraform-aws-modules` GitHub organization
+- Do not copy upstream module source/docs verbatim; keep original APIs and prose in this repo
+- `datadog-forwarders` stub is original; official Datadog packages remain under Datadog’s terms

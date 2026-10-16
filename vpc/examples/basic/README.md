@@ -44,7 +44,7 @@ Update the following variables in `terraform.tfvars`:
 
 - `region`: AWS region (default: us-east-1)
 - `project`: Project name
-- `environment`: Environment name (testing, staging, production)
+- `environment`: Environment name (test, stg, prod)
 - `vpc_cidr`: CIDR block for VPC (default: 10.0.0.0/16)
 - `availability_zones`: List of availability zones
 - `public_subnets`: CIDR blocks for public subnets

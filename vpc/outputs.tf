@@ -574,7 +574,7 @@ output "dynamodb_endpoint_arn" {
 }
 
 output "domain_name" {
-  description = "Full domain name for the environment (e.g., production.example.com)"
+  description = "Full domain name for the environment (e.g., prod.example.com)"
   value       = var.domain != null ? "${var.environment}.${var.domain}" : null
 }
 
@@ -853,7 +853,7 @@ Pending Tasks:
 
 3. DNS Configuration (if domain is set):
 ${var.domain != null ? join("\n", [
-  var.environment == "production" ? join("\n", [
+  var.environment == "prod" ? join("\n", [
     "   ⚠️  PRODUCTION ENVIRONMENT DNS REQUIREMENTS:",
     "   - Production environment includes additional SANs: *.${var.domain}",
     "   - Ensure ALL DNS validation records are properly configured",
@@ -924,8 +924,8 @@ resource "aws_instance" "app" {
   instance_type = "t3.micro"
   
   # Use private subnet (by name)
-  # Note: Replace "your-project-development" with your actual VPC name
-  subnet_id = data.terraform_remote_state.vpc.outputs.private_subnet_ids_map["your-project-development-private-a"]
+  # Note: Replace "your-project-dev" with your actual VPC name
+  subnet_id = data.terraform_remote_state.vpc.outputs.private_subnet_ids_map["your-project-dev-private-a"]
   
   # Use security groups (map format)
   vpc_security_group_ids = [
@@ -937,7 +937,7 @@ resource "aws_instance" "app" {
   # vpc_security_group_ids = data.terraform_remote_state.vpc.outputs.security_group_ids
   
   tags = {
-    Name = "your-project-development-app"
+    Name = "your-project-dev-app"
   }
 }
 
@@ -949,7 +949,7 @@ resource "aws_instance" "app" {
 # Example: Create RDS instance in database subnets
 
 resource "aws_db_instance" "main" {
-  identifier     = "your-project-development-db"
+  identifier     = "your-project-dev-db"
   engine         = "postgres"
   engine_version = "15.4"
   instance_class = "db.t3.micro"
@@ -973,14 +973,14 @@ resource "aws_db_instance" "main" {
   backup_retention_period = 7
   
   tags = {
-    Name = "your-project-development-db"
+    Name = "your-project-dev-db"
   }
 }
 
 # Example: RDS with specific subnet (by name)
 # subnet_ids = [
-#   data.terraform_remote_state.vpc.outputs.database_subnet_ids_map["your-project-development-database-a"],
-#   data.terraform_remote_state.vpc.outputs.database_subnet_ids_map["your-project-development-database-b"]
+#   data.terraform_remote_state.vpc.outputs.database_subnet_ids_map["your-project-dev-database-a"],
+#   data.terraform_remote_state.vpc.outputs.database_subnet_ids_map["your-project-dev-database-b"]
 # ]
 
 4. ElastiCache (Redis) Example
@@ -988,13 +988,13 @@ resource "aws_db_instance" "main" {
 # Example: Create Redis cluster in private subnets
 
 resource "aws_elasticache_subnet_group" "main" {
-  name       = "your-project-development-redis-subnet-group"
+  name       = "your-project-dev-redis-subnet-group"
   subnet_ids = data.terraform_remote_state.vpc.outputs.private_subnet_ids
 }
 
 resource "aws_elasticache_replication_group" "main" {
-  replication_group_id       = "your-project-development-redis"
-  description                = "Redis cluster for your-project-development"
+  replication_group_id       = "your-project-dev-redis"
+  description                = "Redis cluster for your-project-dev"
   
   node_type                  = "cache.t3.micro"
   port                       = 6379
@@ -1014,7 +1014,7 @@ resource "aws_elasticache_replication_group" "main" {
   num_cache_clusters = 2
   
   tags = {
-    Name = "your-project-development-redis"
+    Name = "your-project-dev-redis"
   }
 }
 
@@ -1023,7 +1023,7 @@ resource "aws_elasticache_replication_group" "main" {
 # Example: Create ALB in public subnets
 
 resource "aws_lb" "main" {
-  name               = "your-project-development-alb"
+  name               = "your-project-dev-alb"
   internal           = false
   load_balancer_type = "application"
   
@@ -1041,14 +1041,14 @@ resource "aws_lb" "main" {
   enable_deletion_protection = false
   
   tags = {
-    Name = "your-project-development-alb"
+    Name = "your-project-dev-alb"
   }
 }
 
 # Example: ALB with specific subnets (by name)
 # subnets = [
-#   data.terraform_remote_state.vpc.outputs.public_subnet_ids_map["your-project-development-public-a"],
-#   data.terraform_remote_state.vpc.outputs.public_subnet_ids_map["your-project-development-public-b"]
+#   data.terraform_remote_state.vpc.outputs.public_subnet_ids_map["your-project-dev-public-a"],
+#   data.terraform_remote_state.vpc.outputs.public_subnet_ids_map["your-project-dev-public-b"]
 # ]
 
 6. EKS Cluster Example
@@ -1058,7 +1058,7 @@ resource "aws_lb" "main" {
 module "eks" {
   source = "terraform-aws-modules/eks/aws"
   
-  cluster_name    = "your-project-development-eks"
+  cluster_name    = "your-project-dev-eks"
   cluster_version = "1.28"
   
   # Use VPC outputs
@@ -1097,7 +1097,7 @@ resource "aws_vpc_endpoint" "s3" {
   )
   
   tags = {
-    Name = "your-project-development-s3-endpoint"
+    Name = "your-project-dev-s3-endpoint"
   }
 }
 

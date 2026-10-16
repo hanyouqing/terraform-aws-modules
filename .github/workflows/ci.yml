@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "~> 1.14"
+          terraform_version: "~> 1.16"
       - name: Check formatting
         run: terraform fmt -check -recursive
 
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "~> 1.14"
+          terraform_version: "~> 1.16"
       - name: Create plugin cache dir
         run: mkdir -p "$HOME/.terraform.d/plugin-cache"
       - name: Validate modules
@@ -48,7 +48,7 @@ jobs:
             -not -path '*/terragrunt/*' \
             | sed 's|/versions.tf||' | sort -u); do
             echo "::group::Validating $dir"
-            (cd "$dir" && terraform init -backend=false -input=false > /dev/null && terraform validate)
+            (cd "$dir" && terraform init -upgrade -backend=false -input=false > /dev/null && terraform validate)
             echo "::endgroup::"
           done
       - name: Validate examples
@@ -59,7 +59,7 @@ jobs:
             -not -path '*/.terraform/*' -not -path '*/.terragrunt-cache/*' \
             | sed 's|/main.tf||' | sort -u); do
             echo "::group::Validating $dir"
-            (cd "$dir" && terraform init -backend=false -input=false > /dev/null && terraform validate)
+            (cd "$dir" && terraform init -upgrade -backend=false -input=false > /dev/null && terraform validate)
             echo "::endgroup::"
           done
 
@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "~> 1.14"
+          terraform_version: "~> 1.16"
       - uses: terraform-linters/setup-tflint@v4
         with:
           tflint_version: latest

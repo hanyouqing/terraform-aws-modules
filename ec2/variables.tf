@@ -1,10 +1,10 @@
 variable "environment" {
-  description = "Environment name (development, testing, staging, production)"
+  description = "Environment name (dev, test, stg, prod)"
   type        = string
 
   validation {
-    condition     = contains(["development", "testing", "staging", "production"], var.environment)
-    error_message = "Environment must be one of: development, testing, staging, production"
+    condition     = contains(["dev", "test", "stg", "prod"], var.environment)
+    error_message = "Environment must be one of: dev, test, stg, prod"
   }
 }
 
@@ -62,7 +62,7 @@ variable "database_subnet_ids" {
 }
 
 variable "vpc_remote_state_workspace_key_prefix" {
-  description = "Workspace key prefix for VPC remote state. Must match the workspace_key_prefix in your VPC module's backend.tf configuration. Example: 'env:development' or 'env:'"
+  description = "Workspace key prefix for VPC remote state. Must match the workspace_key_prefix in your VPC module's backend.tf configuration. Example: 'env:dev' or 'env:'"
   type        = string
   default     = "env:"
 }
@@ -117,7 +117,7 @@ variable "key_name" {
 }
 
 variable "key_path" {
-  description = "Path to SSH public key file (e.g., ~/.ssh/ec2-production.pub). If provided and file exists with non-empty content, will automatically create EC2 Key Pair. Recommended format: ~/.ssh/{name_prefix}-{environment}.pub where {environment} matches the environment variable value"
+  description = "Path to SSH public key file (e.g., ~/.ssh/ec2-prod.pub). If provided and file exists with non-empty content, will automatically create EC2 Key Pair. Recommended format: ~/.ssh/{name_prefix}-{environment}.pub where {environment} matches the environment variable value"
   type        = string
   default     = null
 }
@@ -337,7 +337,7 @@ variable "spot_max_price" {
 }
 
 variable "instance_count" {
-  description = "Number of EC2 instances to create. If set, instances will be generated automatically using instance_defaults. The instances map will use hostname as the key (e.g., 'ec2-production-1', 'ec2-production-2'). Recommended approach for multiple instances."
+  description = "Number of EC2 instances to create. If set, instances will be generated automatically using instance_defaults. The instances map will use hostname as the key (e.g., 'ec2-prod-1', 'ec2-prod-2'). Recommended approach for multiple instances."
   type        = number
   default     = 0
 

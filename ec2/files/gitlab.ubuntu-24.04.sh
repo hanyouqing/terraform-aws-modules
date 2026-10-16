@@ -12,7 +12,7 @@ log "Starting GitLab installation"
 export DEBIAN_FRONTEND=noninteractive
 PROJECT="${PROJECT:-devops}"
 APP="${APP:-gitlab}"
-ENVIRONMENT="${ENVIRONMENT:-production}"
+ENVIRONMENT="${ENVIRONMENT:-prod}"
 cat >> /etc/environment <<EOF
 PROJECT=${PROJECT}
 APP=${APP}
@@ -21,7 +21,7 @@ EOF
 cat > /etc/profile.d/gitlab-prompt.sh <<'EOF'
 if [ -f /etc/environment ]; then
     set -a; . /etc/environment; set +a
-    case "${ENVIRONMENT}" in production) C="\033[1;31m";; staging) C="\033[1;33m";; testing) C="\033[1;32m";; *) C="\033[1;36m";; esac
+    case "${ENVIRONMENT}" in prod) C="\033[1;31m";; stg) C="\033[1;33m";; test) C="\033[1;32m";; *) C="\033[1;36m";; esac
     export PS1="[${C}${PROJECT}-${APP}-${ENVIRONMENT}\033[0m] \u@\h:\w\$ "
 else
     export PS1="\u@\h:\w\$ "

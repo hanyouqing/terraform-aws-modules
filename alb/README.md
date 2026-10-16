@@ -16,19 +16,23 @@ Creates an Application Load Balancer with target groups and listeners.
 | [basic](./examples/basic/) | Minimal secure setup |
 | [complete](./examples/complete/) | Production-oriented options |
 
+## License
+
+Apache License 2.0 — see root [LICENSE](../LICENSE) and [NOTICE](../NOTICE). Independent original module (not a verbatim copy of third-party module source).
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
 | ---- | ------- |
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.14.2 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.28 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.16 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.68 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_aws"></a> [aws](#provider\_aws) | ~> 6.28 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.68.0 |
 
 ## Modules
 
@@ -48,8 +52,8 @@ No modules.
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_enable_deletion_protection"></a> [enable\_deletion\_protection](#input\_enable\_deletion\_protection) | Enable deletion protection | `bool` | `true` | no |
-| <a name="input_environment"></a> [environment](#input\_environment) | Environment name (development, testing, staging, production) | `string` | n/a | yes |
-| <a name="input_http_listeners"></a> [http\_listeners](#input\_http\_listeners) | Map of HTTP listeners (prefer HTTPS in production) | <pre>map(object({<br/>    port             = optional(number, 80)<br/>    target_group_key = string<br/>  }))</pre> | `{}` | no |
+| <a name="input_environment"></a> [environment](#input\_environment) | Environment name (dev, test, stg, prod) | `string` | n/a | yes |
+| <a name="input_http_listeners"></a> [http\_listeners](#input\_http\_listeners) | Map of HTTP listeners (prefer HTTPS in prod) | <pre>map(object({<br/>    port             = optional(number, 80)<br/>    target_group_key = string<br/>  }))</pre> | `{}` | no |
 | <a name="input_https_listeners"></a> [https\_listeners](#input\_https\_listeners) | Map of HTTPS listeners | <pre>map(object({<br/>    port             = optional(number, 443)<br/>    certificate_arn  = string<br/>    ssl_policy       = optional(string, "ELBSecurityPolicy-TLS13-1-2-2021-06")<br/>    target_group_key = string<br/>  }))</pre> | `{}` | no |
 | <a name="input_idle_timeout"></a> [idle\_timeout](#input\_idle\_timeout) | Idle timeout seconds | `number` | `60` | no |
 | <a name="input_internal"></a> [internal](#input\_internal) | Whether the load balancer is internal | `bool` | `false` | no |

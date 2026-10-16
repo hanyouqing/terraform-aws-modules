@@ -4,7 +4,7 @@ resource "aws_iam_role" "this" {
   name                 = coalesce(each.value.name, "${var.project}-${var.environment}-${each.key}")
   path                 = each.value.path
   description          = each.value.description
-  assume_role_policy   = each.value.assume_role_policy
+  assume_role_policy   = local.role_assume_policies[each.key]
   max_session_duration = each.value.max_session_duration
   permissions_boundary = each.value.permissions_boundary
 

@@ -35,7 +35,7 @@ This directory contains example configurations for the EC2 module.
 ## Quick Start
 
 1. Choose an example based on your needs:
-   - Use `basic` for testing/development
+   - Use `basic` for testing/dev
    - Use `complete` for production with all features
    - Use `jump` for JumpServer (跳板机) deployment
    - Use `gitlab` for GitLab Community Edition (代码仓库) deployment
@@ -83,7 +83,7 @@ All examples require:
 - `vpc_remote_state_bucket`: S3 bucket name for VPC remote state
 - `vpc_remote_state_key`: Remote state key for VPC module (default: vpc/terraform.tfstate)
 - `project`: Project name
-- `environment`: Environment name (development, testing, staging, production)
+- `environment`: Environment name (dev, test, stg, prod)
 
 ## Differences Between Examples
 

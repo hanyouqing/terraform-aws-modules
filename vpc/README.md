@@ -26,7 +26,7 @@ module "vpc" {
   source = "path/to/vpc"
 
   project     = "my-project"
-  environment = "testing"
+  environment = "test"
   region      = "us-east-1"
 
   vpc_cidr = "10.0.0.0/16"
@@ -53,7 +53,7 @@ module "vpc" {
   source = "path/to/vpc"
 
   project     = "my-project"
-  environment = "production"
+  environment = "prod"
   region      = "us-east-1"
 
   vpc_cidr = "10.0.0.0/16"
@@ -98,21 +98,21 @@ See the [examples](./examples/) directory for ready-to-use configurations:
 
 | Name | Version |
 |------|---------|
-| terraform | >= 1.14 |
-| aws | ~> 6.28 |
+| terraform | >= 1.16 |
+| aws | ~> 6.68 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| aws | ~> 6.28 |
+| aws | ~> 6.68 |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | project | Project name | `string` | `""` | no |
-| environment | Environment name (testing, staging, production) | `string` | n/a | yes |
+| environment | Environment name (test, stg, prod) | `string` | n/a | yes |
 | region | AWS region | `string` | `"us-east-1"` | no |
 | vpc_cidr | CIDR block for VPC | `string` | `"10.0.0.0/16"` | no |
 | availability_zones | List of availability zones | `list(string)` | `["us-east-1a", "us-east-1b", "us-east-1c"]` | no |
@@ -232,7 +232,7 @@ See [outputs.tf](./outputs.tf) for the complete list of available outputs.
 
 ### Cost Reduction Strategies
 
-- **Environment-Specific**: Use `single_nat_gateway = true` for testing/staging
+- **Environment-Specific**: Use `single_nat_gateway = true` for test/stg
 - **Monitoring**: Enable VPC Flow Logs to identify unused resources
 - **Right-Sizing**: Use appropriate CIDR block sizes (don't over-provision)
 - **VPC Endpoints**: Enable VPC endpoints to reduce data transfer costs (traffic stays within AWS network)
@@ -285,7 +285,7 @@ VPC (10.0.0.0/16)
 
 All resources are automatically tagged with:
 
-- **Environment**: testing, staging, or production
+- **Environment**: test, stg, or prod
 - **Project**: Project name
 - **ManagedBy**: terraform
 - **Code**: Repository and path (e.g., `terraform-aws-modules:vpc`)
@@ -297,7 +297,7 @@ Additional tags can be provided via the `tags` variable.
 
 Resources follow the format: `{project-name}-{environment}`
 
-- Example: `my-project-testing`, `my-project-production`
+- Example: `my-project-test`, `my-project-prod`
 
 ## IAM Permissions
 
@@ -362,7 +362,7 @@ module "vpc" {
   source = "path/to/vpc"
   
   project     = "my-project"
-  environment = "production"
+  environment = "prod"
   domain      = "example.com"
   
   # Both public and private hosted zones are automatically created
@@ -398,9 +398,9 @@ resource "aws_route53_record" "cache" {
 ```
 
 After creating these records, you can access services using friendly names (within the VPC):
-- `redis.production.example.com`
-- `database.production.example.com`
-- `cache.production.example.com`
+- `redis.prod.example.com`
+- `database.prod.example.com`
+- `cache.prod.example.com`
 
 ## Post-Deployment Tasks
 
@@ -418,7 +418,7 @@ After creating these records, you can access services using friendly names (with
 
 ## DNS Delegation
 
-When using the `domain` variable, the module creates a Route53 hosted zone for `${environment}.${domain}` (e.g., `production.example.com`). To make this work, you need to delegate DNS management to Route53 by adding NS records in your parent domain's DNS provider.
+When using the `domain` variable, the module creates a Route53 hosted zone for `${environment}.${domain}` (e.g., `prod.example.com`). To make this work, you need to delegate DNS management to Route53 by adding NS records in your parent domain's DNS provider.
 
 ### Quick Start
 
@@ -468,7 +468,7 @@ The module provides multiple formats for NS records to suit different use cases:
 1. Go to Cloudflare Dashboard → DNS → Records
 2. Click "Add record"
 3. Select Type: **NS**
-4. Name: `{environment}` (e.g., `production`)
+4. Name: `{environment}` (e.g., `prod`)
 5. Content: Add each name server (one per record, or comma-separated if supported)
 6. TTL: Auto (or 3600)
 7. **⚠️ IMPORTANT**: Set Proxy status to **DNS only** (disable Cloudflare proxy)
@@ -480,7 +480,7 @@ The module provides multiple formats for NS records to suit different use cases:
 1. Go to GoDaddy DNS Management
 2. Click "Add" to create a new record
 3. Type: **NS**
-4. Host: `{environment}` (e.g., `production`)
+4. Host: `{environment}` (e.g., `prod`)
 5. Points to: Add each name server (create separate records for each)
 6. TTL: 1 hour
 7. Click "Save"
@@ -491,7 +491,7 @@ The module provides multiple formats for NS records to suit different use cases:
 1. Go to Namecheap Domain List → Manage → Advanced DNS
 2. Click "Add New Record"
 3. Type: **NS Record**
-4. Host: `{environment}` (e.g., `production`)
+4. Host: `{environment}` (e.g., `prod`)
 5. Value: Add each name server (one per record)
 6. TTL: Automatic (or 3600)
 7. Click "Save"
@@ -564,7 +564,7 @@ Contributions are welcome! Please ensure:
 
 ## License
 
-This module is licensed under the Apache License 2.0. See [LICENSE](../LICENSE) for details.
+Apache License 2.0 — see root [LICENSE](../LICENSE) and [NOTICE](../NOTICE). Independent original module (not a verbatim copy of third-party module source).
 
 ## References
 
@@ -577,14 +577,14 @@ This module is licensed under the Apache License 2.0. See [LICENSE](../LICENSE) 
 
 | Name | Version |
 | ---- | ------- |
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.14.2 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.28 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.16 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.68 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.63.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.68.0 |
 
 ## Modules
 
@@ -714,7 +714,7 @@ No modules.
 | <a name="input_enable_vpc_endpoints"></a> [enable\_vpc\_endpoints](#input\_enable\_vpc\_endpoints) | Enable VPC endpoints. When false, all VPC endpoints are disabled. | `bool` | `true` | no |
 | <a name="input_enable_vpc_peering"></a> [enable\_vpc\_peering](#input\_enable\_vpc\_peering) | Enable VPC peering connections | `bool` | `false` | no |
 | <a name="input_enable_vpn_gateway"></a> [enable\_vpn\_gateway](#input\_enable\_vpn\_gateway) | Enable VPN Gateway | `bool` | `false` | no |
-| <a name="input_environment"></a> [environment](#input\_environment) | Environment name (development, testing, staging, production) | `string` | n/a | yes |
+| <a name="input_environment"></a> [environment](#input\_environment) | Environment name (dev, test, stg, prod) | `string` | n/a | yes |
 | <a name="input_flow_log_cloudwatch_log_group_retention_in_days"></a> [flow\_log\_cloudwatch\_log\_group\_retention\_in\_days](#input\_flow\_log\_cloudwatch\_log\_group\_retention\_in\_days) | Specifies the number of days you want to retain log events in the CloudWatch Log Group for VPC Flow Logs. Valid values: 1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1827, 3653, and 0 (never expire). | `number` | `7` | no |
 | <a name="input_flow_log_destination_arn"></a> [flow\_log\_destination\_arn](#input\_flow\_log\_destination\_arn) | ARN of the destination for VPC Flow Logs (S3 bucket ARN or CloudWatch Logs log group ARN). Required if flow\_log\_destination\_type is 's3'. | `string` | `null` | no |
 | <a name="input_flow_log_destination_type"></a> [flow\_log\_destination\_type](#input\_flow\_log\_destination\_type) | Type of flow log destination (cloud-watch-logs or s3) | `string` | `"cloud-watch-logs"` | no |
@@ -785,7 +785,7 @@ No modules.
 | <a name="output_database_subnet_ids_map"></a> [database\_subnet\_ids\_map](#output\_database\_subnet\_ids\_map) | Map of database subnet IDs by name (format: {name => id}) |
 | <a name="output_database_subnet_ipv6_cidr_blocks"></a> [database\_subnet\_ipv6\_cidr\_blocks](#output\_database\_subnet\_ipv6\_cidr\_blocks) | IPv6 CIDR blocks of the database subnets |
 | <a name="output_default_security_group_id"></a> [default\_security\_group\_id](#output\_default\_security\_group\_id) | ID of the default security group (restricted if restrict\_default\_security\_group = true) |
-| <a name="output_domain_name"></a> [domain\_name](#output\_domain\_name) | Full domain name for the environment (e.g., production.example.com) |
+| <a name="output_domain_name"></a> [domain\_name](#output\_domain\_name) | Full domain name for the environment (e.g., prod.example.com) |
 | <a name="output_dynamodb_endpoint_arn"></a> [dynamodb\_endpoint\_arn](#output\_dynamodb\_endpoint\_arn) | ARN of the DynamoDB Gateway VPC endpoint |
 | <a name="output_dynamodb_endpoint_id"></a> [dynamodb\_endpoint\_id](#output\_dynamodb\_endpoint\_id) | ID of the DynamoDB Gateway VPC endpoint |
 | <a name="output_dynamodb_endpoint_prefix_list_id"></a> [dynamodb\_endpoint\_prefix\_list\_id](#output\_dynamodb\_endpoint\_prefix\_list\_id) | Prefix list ID of the DynamoDB Gateway VPC endpoint |

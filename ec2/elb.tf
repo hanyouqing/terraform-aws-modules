@@ -58,7 +58,7 @@ resource "aws_security_group" "elb" {
     precondition {
       condition = (
         !contains(var.elb_ingress_cidr_blocks, "0.0.0.0/0") && !contains(var.elb_ingress_cidr_blocks, "::/0")
-      ) || var.allow_public_lb_ingress || var.environment != "production"
+      ) || var.allow_public_lb_ingress || var.environment != "prod"
       error_message = "Production ELB cannot use 0.0.0.0/0 or ::/0 unless allow_public_lb_ingress = true."
     }
   }

@@ -79,13 +79,13 @@ resource "aws_eks_cluster" "this" {
     }
 
     precondition {
-      condition     = var.environment != "production" || var.encryption_kms_key_arn != null
-      error_message = "production EKS clusters require encryption_kms_key_arn for secrets encryption."
+      condition     = var.environment != "prod" || var.encryption_kms_key_arn != null
+      error_message = "prod EKS clusters require encryption_kms_key_arn for secrets encryption."
     }
 
     precondition {
-      condition     = var.environment != "production" || var.endpoint_private_access
-      error_message = "production EKS clusters must enable endpoint_private_access."
+      condition     = var.environment != "prod" || var.endpoint_private_access
+      error_message = "prod EKS clusters must enable endpoint_private_access."
     }
   }
 }

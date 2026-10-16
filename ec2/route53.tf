@@ -44,7 +44,7 @@ resource "aws_route53_record" "main_cname" {
   set_identifier = each.key
 }
 
-# Project-based DNS record for jump and gitlab (e.g., jump.production.example.com -> ALB)
+# Project-based DNS record for jump and gitlab (e.g., jump.prod.example.com -> ALB)
 resource "aws_route53_record" "project_alb" {
   count = local.dns_enabled && local.project_dns_name != null && var.enable_alb && length(aws_lb.main) > 0 ? 1 : 0
 

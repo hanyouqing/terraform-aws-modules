@@ -1,15 +1,15 @@
 project     = "ihomelabs"
-environment = "production"
+environment = "prod"
 region      = "us-east-1"
 
 accounts = [
   {
-    name                       = "development"
-    email                      = "aws-dev+development@example.com"
+    name                       = "dev"
+    email                      = "aws-dev+dev@example.com"
     iam_user_access_to_billing = "ALLOW"
     close_on_deletion          = false
     tags = {
-      Environment = "development"
+      Environment = "dev"
     }
   }
 ]

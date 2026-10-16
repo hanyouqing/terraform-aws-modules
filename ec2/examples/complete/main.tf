@@ -1,10 +1,10 @@
 terraform {
-  required_version = ">= 1.14.2"
+  required_version = ">= 1.16"
 
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 6.28"
+      version = "~> 6.68"
     }
   }
 }
@@ -22,7 +22,7 @@ data "terraform_remote_state" "vpc" {
     bucket               = var.vpc_remote_state_bucket
     key                  = var.vpc_remote_state_key
     region               = var.region
-    workspace_key_prefix = "env:development"
+    workspace_key_prefix = "env:dev"
   }
 }
 

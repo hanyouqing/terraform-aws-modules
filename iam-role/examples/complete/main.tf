@@ -1,7 +1,7 @@
 terraform {
-  required_version = ">= 1.14.2"
+  required_version = ">= 1.16"
   required_providers {
-    aws = { source = "hashicorp/aws", version = "~> 6.28" }
+    aws = { source = "hashicorp/aws", version = "~> 6.68" }
   }
 }
 
@@ -13,19 +13,23 @@ module "iam_role" {
   environment = var.environment
   roles = {
     app = {
-      assume_role_policy = jsonencode({
-        Version = "2012-10-17"
-        Statement = [{
-          Effect    = "Allow"
-          Principal = { Service = "ec2.amazonaws.com" }
-          Action    = "sts:AssumeRole"
-        }]
-      })
+      trusted_services = ["ec2.amazonaws.com"]
       managed_policy_arns = [
         "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
         "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
       ]
       create_instance_profile = true
+    }
+    ci = {
+      assume_role_policy = jsonencode({
+        Version = "2012-10-17"
+        Statement = [{
+          Effect    = "Allow"
+          Principal = { Service = "lambda.amazonaws.com" }
+          Action    = "sts:AssumeRole"
+        }]
+      })
+      managed_policy_arns = ["arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"]
     }
   }
 }

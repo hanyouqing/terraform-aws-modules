@@ -4,12 +4,12 @@ variable "project" {
 }
 
 variable "environment" {
-  description = "Environment name (development, testing, staging, production)"
+  description = "Environment name (dev, test, stg, prod)"
   type        = string
 
   validation {
-    condition     = contains(["development", "testing", "staging", "production"], var.environment)
-    error_message = "Environment must be one of: development, testing, staging, production."
+    condition     = contains(["dev", "test", "stg", "prod"], var.environment)
+    error_message = "Environment must be one of: dev, test, stg, prod."
   }
 }
 
@@ -71,7 +71,7 @@ variable "target_groups" {
 }
 
 variable "http_listeners" {
-  description = "Map of HTTP listeners (prefer HTTPS in production)"
+  description = "Map of HTTP listeners (prefer HTTPS in prod)"
   type = map(object({
     port             = optional(number, 80)
     target_group_key = string
