@@ -13,11 +13,12 @@ locals {
   account_id   = local.account_vars.locals.account_id
   aws_profile  = try(local.account_vars.locals.aws_profile, "default")
 
-  state_bucket = local.account_vars.locals.state_bucket
-  state_lock_table = try(
-    local.account_vars.locals.state_lock_table,
-    "${local.account_vars.locals.project_prefix}-terraform-state-lock"
-  )
+  state_bucket     = local.account_vars.locals.state_bucket
+  state_lock_table = try(local.account_vars.locals.state_lock_table, "")
+  state_region     = try(local.account_vars.locals.state_region, local.region)
+  state_key        = "${path_relative_to_include()}/terraform.tfstate"
+  state_role_arn   = try(local.account_vars.locals.state_role_arns[local.state_key], "")
+  state_kms_arn    = try(local.account_vars.locals.state_kms_arn, "")
 
   region = try(local.region_vars.locals.aws_region, local.region_vars.locals.region)
 
@@ -30,14 +31,18 @@ remote_state {
 
   disable_dependency_optimization = true
 
-  config = {
-    bucket         = local.state_bucket
-    key            = "${path_relative_to_include()}/terraform.tfstate"
-    region         = local.region
-    encrypt        = true
-    dynamodb_table = local.state_lock_table
-    profile        = local.aws_profile
-  }
+  config = merge({
+    bucket       = local.state_bucket
+    key          = local.state_key
+    region       = local.state_region
+    encrypt      = true
+    use_lockfile = true
+    profile      = local.aws_profile
+    },
+    local.state_lock_table == "" ? {} : { dynamodb_table = local.state_lock_table },
+    local.state_role_arn == "" ? {} : { assume_role = { role_arn = local.state_role_arn } },
+    local.state_kms_arn == "" ? {} : { kms_key_id = local.state_kms_arn },
+  )
 
   generate = {
     path      = "backend.tf"
@@ -46,11 +51,6 @@ remote_state {
 }
 
 terraform {
-  extra_arguments "init_reconfigure" {
-    commands  = ["init"]
-    arguments = ["-reconfigure"]
-  }
-
   extra_arguments "aws_profile" {
     commands = [
       "apply",

@@ -20,6 +20,4 @@ module "tfstate" {
   environment = var.environment
   region      = var.region
 
-  create_iam_user       = false
-  create_iam_access_key = false
 }

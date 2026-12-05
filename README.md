@@ -11,7 +11,10 @@ Coverage goal (names/topics only): the public [terraform-aws-modules](https://gi
 | Module | Description |
 |--------|-------------|
 | **[vpc](./vpc/)** | Multi-AZ VPC (public/private/database), endpoints, flow logs, DNS/ACM |
-| **[tfstate](./tfstate/)** | S3 + DynamoDB remote state (IAM user/keys optional) |
+| **[tfstate](./tfstate/)** | S3 lockfile and state-key access for short-lived roles |
+| **[identity-center](./identity-center/)** | Permission sets and group assignments for an existing organization instance |
+| **[control-tower](./control-tower/)** | Landing zone, OU baselines and controls |
+| **[account-baseline](./account-baseline/)** | Account aliases, Taipei opt-in and a management/STG pilot |
 | **[organizations](./organizations/)** | Accounts, OUs, SCPs |
 | **[security-group](./security-group/)** | VPC security groups (deny-by-default ingress) |
 | **[acm](./acm/)** | ACM certificates (+ optional Route53 validation) |

@@ -1,5 +1,10 @@
 resource "aws_s3_bucket" "terraform_state" {
+  count  = var.state_bucket == null ? 1 : 0
   bucket = local.bucket_name
+
+  lifecycle {
+    prevent_destroy = true
+  }
 
   tags = merge(
     local.common_tags,
@@ -11,8 +16,8 @@ resource "aws_s3_bucket" "terraform_state" {
 }
 
 resource "aws_s3_bucket_versioning" "terraform_state" {
-  count  = var.enable_versioning ? 1 : 0
-  bucket = aws_s3_bucket.terraform_state.id
+  count  = var.state_bucket == null && var.enable_versioning ? 1 : 0
+  bucket = aws_s3_bucket.terraform_state[0].id
 
   versioning_configuration {
     status = "Enabled"
@@ -20,8 +25,8 @@ resource "aws_s3_bucket_versioning" "terraform_state" {
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "terraform_state" {
-  count  = var.enable_server_side_encryption ? 1 : 0
-  bucket = aws_s3_bucket.terraform_state.id
+  count  = var.state_bucket == null && var.enable_server_side_encryption ? 1 : 0
+  bucket = aws_s3_bucket.terraform_state[0].id
 
   rule {
     apply_server_side_encryption_by_default {
@@ -33,8 +38,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "terraform_state" 
 }
 
 resource "aws_s3_bucket_public_access_block" "terraform_state" {
-  count  = var.enable_public_access_block ? 1 : 0
-  bucket = aws_s3_bucket.terraform_state.id
+  count  = var.state_bucket == null && var.enable_public_access_block ? 1 : 0
+  bucket = aws_s3_bucket.terraform_state[0].id
 
   block_public_acls       = true
   block_public_policy     = true
@@ -43,7 +48,8 @@ resource "aws_s3_bucket_public_access_block" "terraform_state" {
 }
 
 resource "aws_s3_bucket_ownership_controls" "terraform_state" {
-  bucket = aws_s3_bucket.terraform_state.id
+  count  = var.state_bucket == null ? 1 : 0
+  bucket = aws_s3_bucket.terraform_state[0].id
 
   rule {
     object_ownership = "BucketOwnerEnforced"
@@ -51,8 +57,8 @@ resource "aws_s3_bucket_ownership_controls" "terraform_state" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "terraform_state" {
-  count  = var.enable_lifecycle_rule ? 1 : 0
-  bucket = aws_s3_bucket.terraform_state.id
+  count  = var.state_bucket == null && var.enable_lifecycle_rule ? 1 : 0
+  bucket = aws_s3_bucket.terraform_state[0].id
 
   rule {
     id     = "delete-old-versions"
@@ -69,7 +75,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "terraform_state" {
 }
 
 resource "aws_s3_bucket_policy" "terraform_state" {
-  bucket = aws_s3_bucket.terraform_state.id
+  count  = var.state_bucket == null ? 1 : 0
+  bucket = aws_s3_bucket.terraform_state[0].id
 
   policy = jsonencode({
     Version = "2012-10-17"
@@ -82,8 +89,8 @@ resource "aws_s3_bucket_policy" "terraform_state" {
         }
         Action = "s3:*"
         Resource = [
-          aws_s3_bucket.terraform_state.arn,
-          "${aws_s3_bucket.terraform_state.arn}/*"
+          aws_s3_bucket.terraform_state[0].arn,
+          "${aws_s3_bucket.terraform_state[0].arn}/*"
         ]
         Condition = {
           Bool = {
@@ -99,8 +106,8 @@ resource "aws_s3_bucket_policy" "terraform_state" {
         }
         Action = "s3:*"
         Resource = [
-          aws_s3_bucket.terraform_state.arn,
-          "${aws_s3_bucket.terraform_state.arn}/*"
+          aws_s3_bucket.terraform_state[0].arn,
+          "${aws_s3_bucket.terraform_state[0].arn}/*"
         ]
         Condition = {
           NumericLessThan = {
@@ -112,3 +119,18 @@ resource "aws_s3_bucket_policy" "terraform_state" {
   })
 }
 
+
+moved {
+  from = aws_s3_bucket.terraform_state
+  to   = aws_s3_bucket.terraform_state[0]
+}
+
+moved {
+  from = aws_s3_bucket_policy.terraform_state
+  to   = aws_s3_bucket_policy.terraform_state[0]
+}
+
+moved {
+  from = aws_s3_bucket_ownership_controls.terraform_state
+  to   = aws_s3_bucket_ownership_controls.terraform_state[0]
+}

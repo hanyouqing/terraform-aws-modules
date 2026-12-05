@@ -32,17 +32,7 @@ variable "kms_key_id" {
   default     = null
 }
 
-variable "create_iam_user" {
-  description = "Create IAM user"
-  type        = bool
-  default     = false
-}
 
-variable "create_iam_access_key" {
-  description = "Create access key (requires create_iam_user)"
-  type        = bool
-  default     = false
-}
 
 variable "code" {
   description = "Code tag"

@@ -27,8 +27,10 @@ variable "tags" {
 }
 
 variable "accounts" {
-  description = "Accounts to create"
+  description = "List of AWS accounts to create"
   type = list(object({
+    key                        = optional(string)
+    parent_key                 = optional(string)
     name                       = string
     email                      = string
     parent_id                  = optional(string, null)
@@ -38,26 +40,54 @@ variable "accounts" {
     tags                       = optional(map(string), {})
   }))
   default = []
+
+  validation {
+    condition = alltrue([
+      for account in var.accounts : !account.close_on_deletion && (account.parent_key == null || account.parent_id == null)
+    ])
+    error_message = "Account closure is disabled. Set at most one of parent_key and parent_id."
+  }
+
+  validation {
+    condition = alltrue([
+      for a in var.accounts : contains(["ALLOW", "DENY"], a.iam_user_access_to_billing)
+    ])
+    error_message = "accounts.*.iam_user_access_to_billing must be ALLOW or DENY."
+  }
 }
 
 variable "organizational_units" {
-  description = "OUs to create"
+  description = "List of organizational units (OUs) to create"
   type = list(object({
-    name      = string
-    parent_id = optional(string, null)
-    tags      = optional(map(string), {})
+    key        = optional(string)
+    parent_key = optional(string)
+    name       = string
+    parent_id  = optional(string, null)
+    tags       = optional(map(string), {})
   }))
   default = []
+
+  validation {
+    condition = alltrue([
+      for ou in var.organizational_units : ou.parent_key == null || ou.parent_id == null
+    ])
+    error_message = "Set at most one of parent_key and parent_id per OU."
+  }
 }
 
 variable "service_control_policies" {
-  description = "SCPs to create"
+  description = "List of service control policies (SCPs) to create and attach"
   type = list(object({
-    name        = string
-    description = optional(string, "")
-    content     = string
-    type        = optional(string, "SERVICE_CONTROL_POLICY")
-    targets     = optional(list(string), [])
+    key             = optional(string)
+    attach_to_root  = optional(bool, false)
+    ou_targets      = optional(map(string), {})
+    account_targets = optional(map(string), {})
+    id_targets      = optional(map(string), {})
+    name            = string
+    description     = optional(string, "")
+    content         = string
+    type            = optional(string, "SERVICE_CONTROL_POLICY")
+    targets         = optional(list(string), [])
   }))
   default = []
 }

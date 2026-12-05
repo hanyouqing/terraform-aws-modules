@@ -6,7 +6,7 @@ How this project avoids storing **passwords, API keys, tokens, and other secrets
 
 | Item | Why | Mitigation |
 |------|-----|------------|
-| **Terraform state** (`.tfstate`) | Often contains secrets and identifiers | Listed in `.gitignore`; use S3 backend with encryption, public access block, and DynamoDB locking (`tfstate` module) |
+| **Terraform state** (`.tfstate`) | Often contains secrets and identifiers | Listed in `.gitignore`; use S3 backend with encryption, public access block, and S3 lockfiles (`tfstate` module) |
 | **`.tfvars` / `*.tfvars.json`** | Typical place for secrets | Ignored by `.gitignore`; use `*.tfvars.example` templates only |
 | **`.env.sh`, `.env`** | AWS keys, session tokens | Ignored; use `.env.sh.example` |
 | **Private keys** (`*.pem`, SSH keys) | Access material | Keep outside the repo; `*.pem` ignored |

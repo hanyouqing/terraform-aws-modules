@@ -9,7 +9,5 @@ enable_lifecycle_rule          = true
 noncurrent_version_expiration_days = 90
 enable_public_access_block     = true
 
-create_iam_user       = false
-create_iam_access_key = false
 
 owner = "platform"
