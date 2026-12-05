@@ -857,16 +857,16 @@ ${var.domain != null ? join("\n", [
     "   ⚠️  PRODUCTION ENVIRONMENT DNS REQUIREMENTS:",
     "   - Production environment includes additional SANs: *.${var.domain}",
     "   - Ensure ALL DNS validation records are properly configured",
-    "   - Verify certificate validation: terraform output acm_certificate_validation_record_fqdns",
+    "   - Verify certificate validation: infra tf output -s . -- acm_certificate_validation_record_fqdns",
     "   - DNS propagation may take longer in production (up to 48 hours)",
     "   - Monitor ACM certificate status until validation completes",
     "",
     "   📋 For detailed DNS delegation instructions, see:",
-    "   terraform output zzz_hosted_zone_delegation_instructions"
+    "   infra tf output -s . -- zzz_hosted_zone_delegation_instructions"
     ]) : join("\n", [
     "   - Configure NS records in parent domain (${var.domain})",
-    "   - Get NS records: terraform output hosted_zone_name_servers_list",
-    "   - For detailed instructions: terraform output zzz_hosted_zone_delegation_instructions"
+    "   - Get NS records: infra tf output -s . -- hosted_zone_name_servers_list",
+    "   - For detailed instructions: infra tf output -s . -- zzz_hosted_zone_delegation_instructions"
   ])
 ]) : "   - No domain configured"}
 
@@ -1056,30 +1056,13 @@ resource "aws_lb" "main" {
 # Example: Create EKS cluster using VPC outputs
 
 module "eks" {
-  source = "terraform-aws-modules/eks/aws"
-  
-  cluster_name    = "your-project-dev-eks"
-  cluster_version = "1.28"
-  
-  # Use VPC outputs
-  vpc_id     = data.terraform_remote_state.vpc.outputs.vpc_id
-  subnet_ids = data.terraform_remote_state.vpc.outputs.private_subnet_ids
-  
-  # Use security groups
-  cluster_security_group_additional_rules = {
-    ingress_from_allowlist = {
-      type                     = "ingress"
-      from_port                = 443
-      to_port                  = 443
-      protocol                 = "tcp"
-      source_security_group_id = data.terraform_remote_state.vpc.outputs.security_group_ids_map["jump"]
-    }
-  }
-  
-  # Use allowlist prefix list for public access
-  cluster_endpoint_public_access_cidrs = [
-    data.terraform_remote_state.vpc.outputs.allowlist_prefix_list_id_ipv4
-  ]
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//eks?ref=main"
+  # source = "./eks"
+
+  project                = "your-project"
+  environment            = "dev"
+  subnet_ids             = data.terraform_remote_state.vpc.outputs.private_subnet_ids
+  endpoint_public_access = false
 }
 
 7. VPC Endpoints Example
@@ -1160,7 +1143,7 @@ database_subnet_group_id  = data.terraform_remote_state.vpc.outputs.database_sub
   * Workspace matches (if using workspaces)
   * Region matches
 - If outputs are null, ensure VPC module has been applied successfully
-- Use terraform state list to verify outputs are available
+- Use infra tf state -s . -- list to verify outputs are available
 
 Last Applied: ${timestamp()} by ${local.caller_user_arn}
 EOT

@@ -27,7 +27,8 @@ data "terraform_remote_state" "vpc" {
 }
 
 module "ec2" {
-  source = "../../"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//ec2?ref=main"
+  # source = "../../"
 
   project     = var.project
   environment = var.environment

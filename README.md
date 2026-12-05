@@ -123,15 +123,46 @@ make help
 make fmt validate-modules docs
 ```
 
-### Terragrunt
+### Run an example with infra-cli
+
+Install `infra` from the adjacent infra-cli checkout, or use an existing
+installation with the `tf` and `tg` commands.
 
 ```bash
-# Bootstrap state once
-cd tfstate/examples/basic && terraform init && terraform apply
-
-# Configure terragrunt/dev/personal/account.hcl, then:
-cd terragrunt/dev/personal/us-east-1/vpc && terragrunt plan
+pipx install --editable '../infra-cli[server]'
+infra --version
 ```
+
+From the repository root, configure the example variables and review its plan
+before running apply. If you sourced `.env.sh` above, enable the interactive
+approval prompt with `TF_INPUT=true` for this apply.
+
+```bash
+infra tf init -s ./tfstate/examples/basic
+infra tf plan -s ./tfstate/examples/basic
+TF_INPUT=true infra tf apply -s ./tfstate/examples/basic
+```
+
+After configuring `terragrunt/dev/personal/account.hcl`, preview the VPC unit.
+
+```bash
+infra tg plan -s ./terragrunt/dev/personal/us-east-1/vpc
+```
+
+Use `-s .` when already in the example directory. Put native options and
+positional arguments after `--`, as in `infra tf plan -s . -- -out=tfplan`.
+
+### Switch between SSH and local module sources
+
+Examples use the GitHub SSH source by default and require GitHub SSH access.
+For a local checkout, comment the active `source` and uncomment the adjacent
+local `source`. Then rerun `infra tf init -s .` or `infra tg init -s .` from the
+example directory. Terragrunt source paths are relative to its configuration
+via the enclosing `root.hcl`. Adjust the commented paths if you copy a template
+to a different repository layout. Pin remote sources to an approved commit or
+tag for production. CI selects the local sources in its checkout so example
+validation, lint and mock tests exercise the changes under review without GitHub
+SSH credentials.
 
 ## Prerequisites
 

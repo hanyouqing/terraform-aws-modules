@@ -6,7 +6,7 @@
 #   aws s3api put-bucket-encryption --bucket terraform-state-for-aws-modules-example --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
 #
 # Alternatively, use the tfstate module to create the backend infrastructure:
-#   cd ../../tfstate && terraform apply
+#   From the repository root, follow tfstate/examples/single-account/README.md.
 #
 # To use local state for development, comment out this backend block.
 

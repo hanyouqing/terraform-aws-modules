@@ -23,7 +23,9 @@ A production-ready Terraform module for creating AWS VPCs with public, private, 
 
 ```hcl
 module "vpc" {
-  source = "path/to/vpc"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=main"
+# source = "./vpc"
+  # source = "./vpc"
 
   project     = "my-project"
   environment = "test"
@@ -50,7 +52,9 @@ module "vpc" {
 
 ```hcl
 module "vpc" {
-  source = "path/to/vpc"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=main"
+# source = "./vpc"
+  # source = "./vpc"
 
   project     = "my-project"
   environment = "prod"
@@ -318,12 +322,16 @@ The AWS credentials used must have permissions for:
 
 ```hcl
 module "vpc" {
-  source = "path/to/vpc"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=main"
+# source = "./vpc"
+  # source = "./vpc"
   # ... configuration ...
 }
 
 module "eks" {
-  source = "path/to/eks"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//eks?ref=main"
+# source = "./eks"
+  # source = "./eks"
   
   vpc_id     = module.vpc.vpc_id
   subnet_ids = module.vpc.private_subnet_ids
@@ -338,12 +346,16 @@ module "eks" {
 
 ```hcl
 module "vpc" {
-  source = "path/to/vpc"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=main"
+# source = "./vpc"
+  # source = "./vpc"
   # ... configuration ...
 }
 
 module "rds" {
-  source = "path/to/rds"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//rds?ref=main"
+# source = "./rds"
+  # source = "./rds"
   
   vpc_id            = module.vpc.vpc_id
   subnet_ids        = module.vpc.database_subnet_ids
@@ -359,7 +371,9 @@ When you specify the `domain` variable, the module automatically creates both pu
 
 ```hcl
 module "vpc" {
-  source = "path/to/vpc"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=main"
+# source = "./vpc"
+  # source = "./vpc"
   
   project     = "my-project"
   environment = "prod"
@@ -426,13 +440,13 @@ After deploying the VPC module, run:
 
 ```bash
 # View formatted NS records
-terraform output hosted_zone_ns_records_formatted
+infra tf output -s . -- hosted_zone_ns_records_formatted
 
 # View detailed instructions
-terraform output zzz_hosted_zone_delegation_instructions
+infra tf output -s . -- zzz_hosted_zone_delegation_instructions
 
 # View NS records list (for programmatic use)
-terraform output hosted_zone_ns_records_list
+infra tf output -s . -- hosted_zone_ns_records_list
 ```
 
 ### Using NS Records Outputs
@@ -441,25 +455,25 @@ The module provides multiple formats for NS records to suit different use cases:
 
 1. **Formatted String** (`hosted_zone_ns_records_formatted`):
    ```bash
-   terraform output hosted_zone_ns_records_formatted
+   infra tf output -s . -- hosted_zone_ns_records_formatted
    ```
    Outputs a formatted string ready for copy-paste.
 
 2. **Cloudflare JSON** (`hosted_zone_ns_records_cloudflare`):
    ```bash
-   terraform output hosted_zone_ns_records_cloudflare
+   infra tf output -s . -- hosted_zone_ns_records_cloudflare
    ```
    Outputs JSON format specifically for Cloudflare API.
 
 3. **List Format** (`hosted_zone_ns_records_list`):
    ```bash
-   terraform output hosted_zone_ns_records_list
+   infra tf output -s . -- hosted_zone_ns_records_list
    ```
    Outputs a simple list of name servers for programmatic use.
 
 4. **Object Format** (`hosted_zone_ns_records`):
    ```bash
-   terraform output hosted_zone_ns_records
+   infra tf output -s . -- hosted_zone_ns_records
    ```
    Outputs an object with type, name, TTL, and values.
 

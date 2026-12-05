@@ -7,7 +7,8 @@ locals {
 }
 
 terraform {
-  source = "${dirname(find_in_parent_folders(\"root.hcl\"))}/../secrets-manager"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//secrets-manager?ref=main"
+  # source = "${dirname(find_in_parent_folders("root.hcl"))}/../secrets-manager"
 }
 
 inputs = {

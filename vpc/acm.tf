@@ -61,7 +61,7 @@ resource "aws_route53_record" "certificate_validation" {
 # 3. Ensure DNS validation records are accessible from the internet
 #
 # If validation fails, check:
-# - Are NS records configured in parent domain? (use: terraform output hosted_zone_name_servers)
+# - Are NS records configured in parent domain? (use: infra tf output -s . -- hosted_zone_name_servers)
 # - Can you resolve the validation record? (dig TXT _acme-challenge.dev.example.com)
 # - Is the public hosted zone accessible from the internet?
 resource "aws_acm_certificate_validation" "environment" {

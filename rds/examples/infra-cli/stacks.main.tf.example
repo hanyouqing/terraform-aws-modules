@@ -2,7 +2,8 @@
 #   infra tf -e stg -s platform/rds
 
 module "rds" {
-  source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//rds?ref=vX.Y.Z"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//rds?ref=main"
+  # source = "../../../../rds"
 
   project     = var.project
   environment = var.environment

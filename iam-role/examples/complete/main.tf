@@ -8,7 +8,8 @@ terraform {
 provider "aws" { region = var.region }
 
 module "iam_role" {
-  source      = "../../"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//iam-role?ref=main"
+  # source = "../../"
   project     = var.project
   environment = var.environment
   roles = {

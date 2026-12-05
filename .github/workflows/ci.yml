@@ -38,6 +38,8 @@ jobs:
           terraform_version: "~> 1.16"
       - name: Create plugin cache dir
         run: mkdir -p "$HOME/.terraform.d/plugin-cache"
+      - name: Select local module sources
+        run: python3 scripts/use-local-module-sources.py
       - name: Validate modules
         if: matrix.target == 'modules'
         run: |
@@ -74,6 +76,8 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: "1.16.5"
+      - name: Select local module sources
+        run: python3 scripts/use-local-module-sources.py
       - name: Test AWS modules using mocked providers
         run: |
           set -euo pipefail
@@ -97,6 +101,8 @@ jobs:
           tflint_version: latest
       - name: Init TFLint
         run: tflint --init --config .tflint.hcl
+      - name: Select local module sources
+        run: python3 scripts/use-local-module-sources.py
       - name: Run TFLint
         run: tflint --config "$PWD/.tflint.hcl" --recursive
 

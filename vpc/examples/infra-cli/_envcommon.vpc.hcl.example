@@ -15,7 +15,8 @@ terraform {
   # Production pin (preferred):
   # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=vX.Y.Z"
   # Monorepo / local live tree next to modules:
-  source = "${dirname(find_in_parent_folders("root.hcl"))}/../vpc"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=main"
+  # source = "${dirname(find_in_parent_folders("root.hcl"))}/../vpc"
 }
 
 inputs = {

@@ -14,7 +14,8 @@ provider "aws" {
 }
 
 module "baseline" {
-  source        = "../../.."
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//account-baseline?ref=main"
+  # source = "../../.."
   account_id    = var.account_id
   account_alias = var.account_alias
   enable_taipei = var.enable_taipei

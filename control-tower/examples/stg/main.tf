@@ -14,7 +14,8 @@ provider "aws" {
 }
 
 module "control_tower" {
-  source                = "../.."
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//control-tower?ref=main"
+  # source = "../.."
   organization_id       = var.organization.id
   management_account_id = var.organization.management_account_id
   home_region           = var.home_region

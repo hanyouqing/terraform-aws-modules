@@ -14,7 +14,8 @@ provider "aws" {
 }
 
 module "organizations" {
-  source = "../../"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//organizations?ref=main"
+  # source = "../../"
 
   project     = var.project
   environment = var.environment

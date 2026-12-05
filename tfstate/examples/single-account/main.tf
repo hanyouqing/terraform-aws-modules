@@ -16,7 +16,8 @@ provider "aws" {
 data "aws_partition" "current" {}
 
 module "kms" {
-  source      = "../../../kms"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//kms?ref=main"
+  # source = "../../../kms"
   project     = "bootstrap"
   environment = "stg"
   keys = {
@@ -28,7 +29,8 @@ module "kms" {
 }
 
 module "s3" {
-  source      = "../../../s3"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//s3?ref=main"
+  # source = "../../../s3"
   project     = "bootstrap"
   environment = "stg"
   buckets = {
@@ -42,7 +44,8 @@ module "s3" {
 }
 
 module "state" {
-  source      = "../.."
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//tfstate?ref=main"
+  # source = "../.."
   project     = "bootstrap"
   environment = "stg"
   region      = var.region
@@ -59,7 +62,8 @@ module "state" {
 }
 
 module "state_roles" {
-  source      = "../../../iam-role"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//iam-role?ref=main"
+  # source = "../../../iam-role"
   project     = "bootstrap"
   environment = "stg"
   roles = {

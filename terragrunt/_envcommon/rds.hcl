@@ -7,7 +7,8 @@ locals {
 }
 
 terraform {
-  source = "${dirname(find_in_parent_folders("root.hcl"))}/../rds"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//rds?ref=main"
+  # source = "${dirname(find_in_parent_folders("root.hcl"))}/../rds"
 }
 
 inputs = {

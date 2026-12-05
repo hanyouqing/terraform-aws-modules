@@ -8,7 +8,8 @@ terraform {
 provider "aws" { region = var.region }
 
 module "cloudwatch" {
-  source      = "../../"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//cloudwatch?ref=main"
+  # source = "../../"
   project     = var.project
   environment = var.environment
   log_groups  = { app = { retention_in_days = 90 } }

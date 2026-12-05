@@ -8,7 +8,8 @@ terraform {
 provider "aws" { region = var.region }
 
 module "kms" {
-  source      = "../../"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//kms?ref=main"
+  # source = "../../"
   project     = var.project
   environment = var.environment
   keys        = { app = { alias = "${var.project}-${var.environment}-app" } }

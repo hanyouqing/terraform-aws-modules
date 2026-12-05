@@ -8,7 +8,8 @@ terraform {
 provider "aws" { region = var.region }
 
 module "alb" {
-  source                     = "../../"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//alb?ref=main"
+  # source = "../../"
   project                    = var.project
   environment                = var.environment
   name                       = "${var.project}-${var.environment}-alb"

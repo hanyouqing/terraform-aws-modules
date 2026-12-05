@@ -14,7 +14,8 @@ provider "aws" {
 }
 
 module "organizations" {
-  source              = "../../../organizations"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//organizations?ref=main"
+  # source = "../../../organizations"
   project             = "landing-zone"
   environment         = "stg"
   manage_organization = var.manage_organization
@@ -60,7 +61,8 @@ locals {
 }
 
 module "mgmt_baseline" {
-  source        = "../.."
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//account-baseline?ref=main"
+  # source = "../.."
   account_id    = var.management_account_id
   account_alias = var.management_account_alias
   enable_taipei = var.management_enable_taipei
@@ -69,7 +71,8 @@ module "mgmt_baseline" {
 data "aws_partition" "current" {}
 
 module "management_role" {
-  source      = "../../../iam-role"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//iam-role?ref=main"
+  # source = "../../../iam-role"
   project     = "landing-zone"
   environment = "stg"
   roles = {

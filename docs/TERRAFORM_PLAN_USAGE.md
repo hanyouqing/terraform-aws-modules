@@ -2,25 +2,28 @@
 
 ## Local module / example
 
+For local state, comment out the example's S3 backend block before initializing.
+For an existing S3 backend, configure it and omit `-- -backend=false`.
+
 ```bash
 cd vpc/examples/basic
 cp terraform.tfvars.example terraform.tfvars   # edit placeholders
-terraform init -backend=false                  # or configure S3 backend
-terraform plan -out=tfplan
-terraform show -no-color tfplan
+infra tf init -s . -- -backend=false
+infra tf plan -s . -- -out=tfplan
+infra tf show -s . -- -no-color tfplan
 ```
 
-## Makefile
+## From the repository root
 
 ```bash
-make plan-example EXAMPLE=vpc/examples/basic
+infra tf plan -s ./vpc/examples/basic
 ```
 
 ## Terragrunt
 
 ```bash
 cd terragrunt/dev/personal/us-east-1/vpc
-terragrunt plan
+infra tg plan -s .
 ```
 
 ## Production habits

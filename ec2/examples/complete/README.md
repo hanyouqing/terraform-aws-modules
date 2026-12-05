@@ -50,17 +50,17 @@ cp terraform.tfvars.example terraform.tfvars
 
 5. Initialize Terraform:
 ```bash
-terraform init
+infra tf init -s .
 ```
 
 6. Review the plan:
 ```bash
-terraform plan
+infra tf plan -s .
 ```
 
 7. Apply the configuration:
 ```bash
-terraform apply
+infra tf apply -s .
 ```
 
 ## Configuration
@@ -125,13 +125,13 @@ After deployment, SSH to the instance:
 
 ```bash
 # Get instance information:
-terraform output instance_public_ips
+infra tf output -s . -- instance_public_ips
 
 # SSH using the public IP:
 ssh -i ~/.ssh/your-key.pem ubuntu@<public-ip>
 
 # Or using DNS name (if DNS enabled):
-terraform output dns_names
+infra tf output -s . -- dns_names
 ssh -i ~/.ssh/your-key.pem ubuntu@<dns-name>
 ```
 
@@ -141,13 +141,13 @@ If SSM Session Manager is enabled, connect without SSH keys:
 
 ```bash
 # Get instance IDs:
-terraform output instance_ids
+infra tf output -s . -- instance_ids
 
 # Connect via SSM:
 aws ssm start-session --target <instance-id>
 
 # Or use the output command:
-terraform output -raw ssm_session_commands
+infra tf output -s . -- -raw ssm_session_commands
 ```
 
 ## Cost Considerations

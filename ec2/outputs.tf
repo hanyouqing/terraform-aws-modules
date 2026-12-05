@@ -363,7 +363,7 @@ output "jump_password_reset" {
     "   ssh -i ~/.ssh/${var.name_prefix}-${var.environment} ubuntu@<ec2-instance-ip>",
     "",
     "2. Get database password:",
-    "   terraform output -raw jumpserver_db_password",
+    "   infra tf output -s . -- -raw jumpserver_db_password",
     "",
     "3. Connect to database:",
     "   mysql -h ${var.jump_db_host} -P ${var.jump_db_port} -u ${var.jump_db_user} -p",
@@ -405,25 +405,26 @@ output "zzz_sensitive_access_info" {
       "------------------------",
       "",
       "1. Database Password:",
-      "   terraform output -raw jump_db_password",
+      "   infra tf output -s . -- -raw jump_db_password",
       "",
       "2. Redis Password:",
-      "   terraform output -raw jump_redis_password",
+      "   infra tf output -s . -- -raw jump_redis_password",
       "",
       "3. Secret Key (if provided via variable):",
-      "   terraform output -raw jump_secret_key",
+      "   infra tf output -s . -- -raw jump_secret_key",
       "   (Otherwise, check server: sudo cat /root/.jumpserver-secret-key)",
       "",
       "4. Bootstrap Token (if provided via variable):",
-      "   terraform output -raw jump_bootstrap_token",
+      "   infra tf output -s . -- -raw jump_bootstrap_token",
       "   (Otherwise, check server: sudo cat /root/.jumpserver-bootstrap-token)",
       "",
       "5. Web UI Admin Password:",
-      "   Check: terraform output jump_admin_info",
-      "   Reset: terraform output jump_password_reset",
+      "   Check: infra tf output -s . -- jump_admin_info",
+      "   Reset: infra tf output -s . -- jump_password_reset",
       "",
       "6. Get all passwords at once:",
-      "   terraform output -raw jump_db_password jump_redis_password",
+      "   infra tf output -s . -- -raw jump_db_password",
+      "   infra tf output -s . -- -raw jump_redis_password",
       "",
     ]) : null,
     var.netbird_enabled ? join("\n", [
@@ -435,7 +436,7 @@ output "zzz_sensitive_access_info" {
       "-------------",
       "",
       "1. NetBird Setup Key:",
-      "   terraform output -raw netbird_setup_key",
+      "   infra tf output -s . -- -raw netbird_setup_key",
       "   (Required for NetBird VPN connection)",
       "",
       "2. Management URL (if self-hosted):",
@@ -450,7 +451,7 @@ output "zzz_sensitive_access_info" {
       "   - If passwords were auto-generated, they are stored in Terraform state",
       "   - If SECRET_KEY/BOOTSTRAP_TOKEN were auto-generated, they are saved on the server",
       "   - Web UI default admin password should be changed immediately after first login",
-      "   - Use 'terraform output -raw <output_name>' to get individual sensitive values",
+      "   - Use 'infra tf output -s . -- -raw <output_name>' to get individual sensitive values",
     ])),
   ]))
 }
@@ -463,19 +464,19 @@ output "zzz_sensitive_reminder" {
     "=================================",
     "",
     "📋 To access sensitive information (passwords, tokens, keys):",
-    "   terraform output zzz_sensitive_access_info",
+    "   infra tf output -s . -- zzz_sensitive_access_info",
     "",
     "⚠️  IMPORTANT: This output contains sensitive data and is marked as sensitive.",
-    "   Use 'terraform output -raw zzz_sensitive_access_info' to view the content.",
+    "   Use 'infra tf output -s . -- -raw zzz_sensitive_access_info' to view the content.",
     "",
     "📝 Individual sensitive outputs:",
     var.enable_jump ? join("\n", [
-      "   - Database Password: terraform output -raw jump_db_password",
-      "   - Redis Password: terraform output -raw jump_redis_password",
-      "   - Secret Key: terraform output -raw jump_secret_key",
-      "   - Bootstrap Token: terraform output -raw jump_bootstrap_token",
+      "   - Database Password: infra tf output -s . -- -raw jump_db_password",
+      "   - Redis Password: infra tf output -s . -- -raw jump_redis_password",
+      "   - Secret Key: infra tf output -s . -- -raw jump_secret_key",
+      "   - Bootstrap Token: infra tf output -s . -- -raw jump_bootstrap_token",
     ]) : null,
-    var.netbird_enabled ? "   - NetBird Setup Key: terraform output -raw netbird_setup_key" : null,
+    var.netbird_enabled ? "   - NetBird Setup Key: infra tf output -s . -- -raw netbird_setup_key" : null,
   ])) : "No sensitive information configured"
 }
 
@@ -651,11 +652,11 @@ output "zzz_reminder_access_commands" {
 Instance Information:
 ${var.instance_count > 0 || length(var.instances) > 0 ? join("\n", [
   "- Instance Count: ${var.instance_count > 0 ? var.instance_count : length(var.instances)}",
-  "  * Get Instance IDs: terraform output instance_ids",
-  "  * Get Public IPs: terraform output instance_public_ips",
-  "  * Get Private IPs: terraform output instance_private_ips",
-  var.dns_enabled ? "  * Get DNS Names: terraform output dns_names" : "",
-  "  * Get Instance Details: terraform output instances",
+  "  * Get Instance IDs: infra tf output -s . -- instance_ids",
+  "  * Get Public IPs: infra tf output -s . -- instance_public_ips",
+  "  * Get Private IPs: infra tf output -s . -- instance_private_ips",
+  var.dns_enabled ? "  * Get DNS Names: infra tf output -s . -- dns_names" : "",
+  "  * Get Instance Details: infra tf output -s . -- instances",
   ]) : var.enable_autoscaling ? "- Auto Scaling Group enabled (instances managed by ASG)" : "- No instances configured"}
 
 ${var.enable_autoscaling ? join("\n", [
@@ -663,33 +664,33 @@ ${var.enable_autoscaling ? join("\n", [
   "  * Min Size: ${var.asg_min_size}",
   "  * Max Size: ${var.asg_max_size}",
   "  * Desired Capacity: ${var.asg_desired_capacity}",
-  "  * Use 'terraform output asg_name' to get ASG name",
-  "  * Use 'terraform output launch_template_id' to get launch template ID",
+  "  * Use 'infra tf output -s . -- asg_name' to get ASG name",
+  "  * Use 'infra tf output -s . -- launch_template_id' to get launch template ID",
   ]) : ""}
 
 Access Methods:
 ${var.enable_ssm_session_manager ? join("\n", [
   "1. SSM Session Manager (Recommended - no SSH key needed):",
   "   # Get instance ID first:",
-  "   terraform output instance_ids",
+  "   infra tf output -s . -- instance_ids",
   "   # Then connect:",
   "   aws ssm start-session --target <instance-id>",
   "",
   "   # Or use the output command:",
-  "   terraform output -raw ssm_session_commands",
+  "   infra tf output -s . -- -raw ssm_session_commands",
   "",
   ]) : ""}# SSH Access
 # Get SSH commands with proper key names and IPs:
-terraform output -raw ssh_commands
+infra tf output -s . -- -raw ssh_commands
 # Or get individual values:
-# terraform output instance_public_ips
-# terraform output key_pair_name
+# infra tf output -s . -- instance_public_ips
+# infra tf output -s . -- key_pair_name
 
 ${var.enable_jump ? join("\n", [
   "",
   "JumpServer Access:",
   "# Get JumpServer access URLs:",
-  "terraform output jump_access_url",
+  "infra tf output -s . -- jump_access_url",
   "",
   "# JumpServer Configuration:",
   "  * SSH Port: ${var.jump_ssh_port}",
@@ -700,14 +701,14 @@ ${var.enable_jump ? join("\n", [
   "",
   "⚠️  IMPORTANT: JumpServer requires database and Redis setup:",
   "   - Ensure database and Redis services are accessible from the EC2 instance",
-  "   - Get sensitive information: terraform output zzz_sensitive_access_info",
+  "   - Get sensitive information: infra tf output -s . -- zzz_sensitive_access_info",
   ]) : ""}
 
 ${var.gitlab_enabled ? join("\n", [
   "",
   "GitLab Access:",
   "# Get GitLab access URLs:",
-  "terraform output gitlab_access_url",
+  "infra tf output -s . -- gitlab_access_url",
   "",
   "# GitLab Configuration:",
   "  * SSH Port: ${var.gitlab_ssh_port}",
@@ -723,7 +724,7 @@ ${var.netbird_enabled ? join("\n", [
   "",
   "NetBird VPN:",
   "  * Status: Enabled",
-  "  * Setup Key: Check if configured (use terraform output to verify)",
+  "  * Setup Key: Check if configured (use infra tf output -s . to verify)",
   var.netbird_management_url != null ? "  * Management URL: ${nonsensitive(var.netbird_management_url)}" : "  * Management URL: Default (cloud)",
   "",
   "⚠️  IMPORTANT: NetBird setup:",
@@ -738,14 +739,14 @@ ${var.enable_eip ? join("\n", [
   "Elastic IP:",
   "  * Status: Enabled",
   "  * Elastic IPs are attached to instances for stable public IP addresses",
-  "  * Get Elastic IPs: terraform output elastic_ips",
+  "  * Get Elastic IPs: infra tf output -s . -- elastic_ips",
   ]) : ""}
 
 ${var.enable_alb ? join("\n", [
   "",
   "Application Load Balancer:",
-  "  * Get ALB DNS Name: terraform output alb_dns_name",
-  "  * Get ALB ARN: terraform output alb_arn",
+  "  * Get ALB DNS Name: infra tf output -s . -- alb_dns_name",
+  "  * Get ALB ARN: infra tf output -s . -- alb_arn",
   "  * Listener Port: ${var.alb_port}",
   "  * Target Port: ${var.alb_target_port}",
   ]) : ""}
@@ -753,7 +754,7 @@ ${var.enable_alb ? join("\n", [
 ${var.enable_elb ? join("\n", [
   "",
   "Classic Load Balancer:",
-  "  * Get ELB DNS Name: terraform output elb_dns_name",
+  "  * Get ELB DNS Name: infra tf output -s . -- elb_dns_name",
   "  * Listener Port: ${var.elb_listener_port}",
   "  * Instance Port: ${var.elb_instance_port}",
   ]) : ""}
@@ -761,7 +762,7 @@ ${var.enable_elb ? join("\n", [
 ${var.cloudwatch_logs_enabled ? join("\n", [
   "",
   "CloudWatch Logs:",
-  "  * Get Log Group Name: terraform output cloudwatch_log_group_name",
+  "  * Get Log Group Name: infra tf output -s . -- cloudwatch_log_group_name",
   "  * Retention: ${var.cloudwatch_logs_retention_days} days",
   "  * View logs: aws logs tail <log-group-name> --follow",
   ]) : ""}
@@ -779,11 +780,11 @@ ${var.dns_enabled ? join("\n", [
   "  * Domain: ${var.domain != null ? nonsensitive(var.domain) : "N/A"}",
   "  * DNS Records: Created",
   "  * TTL: ${var.dns_ttl} seconds",
-  "  * Get DNS names: terraform output dns_names",
+  "  * Get DNS names: infra tf output -s . -- dns_names",
 ]) : ""}
 
 Pending Tasks:
-${var.enable_jump ? "1. JumpServer:\n   - Verify database and Redis connectivity\n   - Access web UI and complete initial setup\n   - Configure admin user\n   - Get sensitive information: terraform output zzz_sensitive_access_info\n" : ""}${var.gitlab_enabled ? "1. GitLab:\n   - Access web UI and set root password\n   - Configure external URL if needed\n   - Set up initial project\n" : ""}${var.netbird_enabled ? "1. NetBird:\n   - Verify setup key is configured\n   - Get sensitive information: terraform output zzz_sensitive_access_info\n" : ""}${var.enable_alb || var.enable_elb ? "2. Load Balancer:\n   - Verify health checks are passing\n   - Update DNS records if needed\n" : ""}${var.dns_enabled ? "3. DNS:\n   - Verify DNS records are resolving correctly\n   - Get DNS names: terraform output dns_names\n   - Check DNS propagation: dig <dns-name>\n" : ""}4. Security:
+${var.enable_jump ? "1. JumpServer:\n   - Verify database and Redis connectivity\n   - Access web UI and complete initial setup\n   - Configure admin user\n   - Get sensitive information: infra tf output -s . -- zzz_sensitive_access_info\n" : ""}${var.gitlab_enabled ? "1. GitLab:\n   - Access web UI and set root password\n   - Configure external URL if needed\n   - Set up initial project\n" : ""}${var.netbird_enabled ? "1. NetBird:\n   - Verify setup key is configured\n   - Get sensitive information: infra tf output -s . -- zzz_sensitive_access_info\n" : ""}${var.enable_alb || var.enable_elb ? "2. Load Balancer:\n   - Verify health checks are passing\n   - Update DNS records if needed\n" : ""}${var.dns_enabled ? "3. DNS:\n   - Verify DNS records are resolving correctly\n   - Get DNS names: infra tf output -s . -- dns_names\n   - Check DNS propagation: dig <dns-name>\n" : ""}4. Security:
    - Review security group rules
    - Verify IAM permissions are correct
    - Check CloudWatch logs for any errors
@@ -811,30 +812,30 @@ ${var.enable_ssm_session_manager ? join("\n", [
   "aws ssm start-session --target <instance-id>",
   "",
   "# Or use the output command:",
-  "terraform output -raw ssm_session_commands",
+  "infra tf output -s . -- -raw ssm_session_commands",
   "",
   ]) : ""}# SSH Access
 # Use the output command to get SSH commands with proper key names:
-terraform output -raw ssh_commands
+infra tf output -s . -- -raw ssh_commands
 # Or check zzz_reminder_access_commands for detailed access information
 
 2. View Instance Information
 -----------------------------
 # List all instances
-terraform output instances
+infra tf output -s . -- instances
 
 # Get instance IDs
-terraform output instance_ids
+infra tf output -s . -- instance_ids
 
 # Get public IPs
-terraform output instance_public_ips
+infra tf output -s . -- instance_public_ips
 
 # Get private IPs
-terraform output instance_private_ips
+infra tf output -s . -- instance_private_ips
 
 ${var.dns_enabled ? join("\n", [
   "# Get DNS names",
-  "terraform output dns_names",
+  "infra tf output -s . -- dns_names",
   "",
   ]) : ""}
 
@@ -842,14 +843,14 @@ ${var.dns_enabled ? join("\n", [
 ------------------------------
 ${var.enable_jump ? join("\n", [
   "# JumpServer Web UI",
-  "terraform output jump_access_url",
+  "infra tf output -s . -- jump_access_url",
   "",
   "# JumpServer SSH",
   "# Check zzz_reminder_access_commands for SSH access details with proper key names",
   "",
   ]) : ""}${var.gitlab_enabled ? join("\n", [
   "# GitLab Web UI",
-  "terraform output gitlab_access_url",
+  "infra tf output -s . -- gitlab_access_url",
   "",
   "# GitLab SSH (for Git operations)",
   "# Check zzz_reminder_access_commands for SSH access details with proper key names",
@@ -867,7 +868,7 @@ ${var.enable_jump ? join("\n", [
 -----------------------
 ${var.cloudwatch_logs_enabled ? join("\n", [
   "# Get CloudWatch Log Group Name:",
-  "terraform output cloudwatch_log_group_name",
+  "infra tf output -s . -- cloudwatch_log_group_name",
   "",
   "# View CloudWatch Logs",
   "aws logs tail <log-group-name> --follow",
@@ -884,14 +885,14 @@ ${var.cloudwatch_metrics_enabled ? "# CloudWatch Agent metrics are automatically
 ------------------------------
 ${var.enable_alb ? join("\n", [
   "# ALB DNS Name",
-  "terraform output alb_dns_name",
+  "infra tf output -s . -- alb_dns_name",
   "",
   "# ALB ARN",
-  "terraform output alb_arn",
+  "infra tf output -s . -- alb_arn",
   "",
   ]) : ""}${var.enable_elb ? join("\n", [
   "# ELB DNS Name",
-  "terraform output elb_dns_name",
+  "infra tf output -s . -- elb_dns_name",
   "",
   ]) : ""}
 
@@ -899,11 +900,11 @@ ${var.enable_alb ? join("\n", [
 -----------------------------------
 ${var.enable_autoscaling ? join("\n", [
   "# ASG Information",
-  "terraform output asg_id",
-  "terraform output asg_name",
+  "infra tf output -s . -- asg_id",
+  "infra tf output -s . -- asg_name",
   "",
   "# View ASG instances",
-  "aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names $(terraform output -raw asg_name)",
+  "aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names <asg_name>",
   "",
 ]) : ""}
 
@@ -916,7 +917,7 @@ aws ec2 describe-instances --instance-ids <instance-id>
 aws ec2 describe-security-groups --group-ids <security-group-id>
 
 # View CloudWatch Logs for errors
-${var.cloudwatch_logs_enabled ? "# Get log group name first: terraform output cloudwatch_log_group_name\naws logs filter-log-events --log-group-name <log-group-name> --filter-pattern ERROR\n" : ""}# Connect via SSM Session Manager (if enabled)
+${var.cloudwatch_logs_enabled ? "# Get log group name first: infra tf output -s . -- cloudwatch_log_group_name\naws logs filter-log-events --log-group-name <log-group-name> --filter-pattern ERROR\n" : ""}# Connect via SSM Session Manager (if enabled)
 ${var.enable_ssm_session_manager ? "aws ssm start-session --target <instance-id>\n" : ""}
 
 8. Common Operations

@@ -38,17 +38,17 @@ cp terraform.tfvars.example terraform.tfvars
 
 4. Initialize Terraform:
 ```bash
-terraform init
+infra tf init -s .
 ```
 
 5. Review the plan:
 ```bash
-terraform plan
+infra tf plan -s .
 ```
 
 6. Apply the configuration:
 ```bash
-terraform apply
+infra tf apply -s .
 ```
 
 ## Configuration
@@ -95,13 +95,13 @@ terraform apply
 
 ```bash
 # Get instance ID
-terraform output instance_ids
+infra tf output -s . -- instance_ids
 
 # Connect via SSM
 aws ssm start-session --target <instance-id>
 
 # Or use the output command
-terraform output -raw ssm_session_commands
+infra tf output -s . -- -raw ssm_session_commands
 ```
 
 ### Via SSH (through Jump Server)
@@ -112,17 +112,17 @@ terraform output -raw ssm_session_commands
 ssh gitlab-prod
 
 # Or get the SSH config file path
-terraform output gitlab_ssh_config_file_path
+infra tf output -s . -- gitlab_ssh_config_file_path
 ```
 
 ### Via Web UI (HTTPS via ALB)
 
 ```bash
 # Get GitLab HTTPS URL (via ALB with certificate)
-terraform output gitlab_https_url
+infra tf output -s . -- gitlab_https_url
 
 # Or HTTP URL (if ALB not enabled)
-terraform output gitlab_access_url
+infra tf output -s . -- gitlab_access_url
 
 # Open in browser
 # Default root password: Check /etc/gitlab/initial_root_password on the server
@@ -250,7 +250,7 @@ Then configure GitLab to use ECR as the container registry backend.
 1. Verify ALB health checks are passing (GitLab in private subnet, accessed via ALB)
 2. Check GitLab HTTPS URL:
    ```bash
-   terraform output gitlab_https_url
+   infra tf output -s . -- gitlab_https_url
    ```
 3. Check GitLab status via SSM:
    ```bash

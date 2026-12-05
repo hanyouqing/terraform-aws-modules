@@ -2,7 +2,8 @@
 #   infra tf -e stg -s platform/networking
 
 module "vpc" {
-  source = "../../../..//vpc"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=main"
+  # source = "../../../../vpc"
 
   project     = var.project
   environment = var.environment

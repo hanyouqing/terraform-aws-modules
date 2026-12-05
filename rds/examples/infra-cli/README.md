@@ -8,4 +8,4 @@ infra tf -e stg -s platform/rds
 ```
 
 Copy `_envcommon.rds.hcl.example` → `terragrunt/_envcommon/rds.hcl`.
-Keep `examples/basic` for bare Terraform / CI.
+Run the standalone example with `infra tf plan -s ./rds/examples/basic` from the modules repository root.
