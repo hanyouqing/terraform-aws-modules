@@ -1056,7 +1056,7 @@ resource "aws_lb" "main" {
 # Example: Create EKS cluster using VPC outputs
 
 module "eks" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//eks?ref=main"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//eks?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
   # source = "./eks"
 
   project                = "your-project"

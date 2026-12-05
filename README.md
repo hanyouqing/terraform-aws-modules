@@ -159,8 +159,8 @@ For a local checkout, comment the active `source` and uncomment the adjacent
 local `source`. Then rerun `infra tf init -s .` or `infra tg init -s .` from the
 example directory. Terragrunt source paths are relative to its configuration
 via the enclosing `root.hcl`. Adjust the commented paths if you copy a template
-to a different repository layout. Pin remote sources to an approved commit or
-tag for production. CI selects the local sources in its checkout so example
+to a different repository layout. Remote sources are pinned to the merged commit used for this change. Update the SHA
+after reviewing a release. CI selects the local sources in its checkout so example
 validation, lint and mock tests exercise the changes under review without GitHub
 SSH credentials.
 

@@ -16,7 +16,7 @@ provider "aws" {
 data "aws_partition" "current" {}
 
 module "kms" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//kms?ref=main"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//kms?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
   # source = "../../../kms"
   project     = "bootstrap"
   environment = "stg"
@@ -29,7 +29,7 @@ module "kms" {
 }
 
 module "s3" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//s3?ref=main"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//s3?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
   # source = "../../../s3"
   project     = "bootstrap"
   environment = "stg"
@@ -44,7 +44,7 @@ module "s3" {
 }
 
 module "state" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//tfstate?ref=main"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//tfstate?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
   # source = "../.."
   project     = "bootstrap"
   environment = "stg"
@@ -62,7 +62,7 @@ module "state" {
 }
 
 module "state_roles" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//iam-role?ref=main"
+  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//iam-role?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
   # source = "../../../iam-role"
   project     = "bootstrap"
   environment = "stg"
