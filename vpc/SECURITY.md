@@ -127,9 +127,8 @@ Track security group rule counts to ensure compliance with AWS limits (60 rules 
 
 ```hcl
 module "vpc" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./vpc"
-  # source = "./vpc"
+  source = "./vpc"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//vpc"
 
   # Security features
   restrict_default_security_group = true

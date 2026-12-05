@@ -23,9 +23,8 @@ A production-ready Terraform module for creating AWS VPCs with public, private, 
 
 ```hcl
 module "vpc" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./vpc"
-  # source = "./vpc"
+  source = "./vpc"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//vpc"
 
   project     = "my-project"
   environment = "test"
@@ -52,9 +51,8 @@ module "vpc" {
 
 ```hcl
 module "vpc" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./vpc"
-  # source = "./vpc"
+  source = "./vpc"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//vpc"
 
   project     = "my-project"
   environment = "prod"
@@ -322,16 +320,14 @@ The AWS credentials used must have permissions for:
 
 ```hcl
 module "vpc" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./vpc"
-  # source = "./vpc"
+  source = "./vpc"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//vpc"
   # ... configuration ...
 }
 
 module "eks" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//eks?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./eks"
-  # source = "./eks"
+  source = "./eks"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//eks"
   
   vpc_id     = module.vpc.vpc_id
   subnet_ids = module.vpc.private_subnet_ids
@@ -346,16 +342,14 @@ module "eks" {
 
 ```hcl
 module "vpc" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./vpc"
-  # source = "./vpc"
+  source = "./vpc"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//vpc"
   # ... configuration ...
 }
 
 module "rds" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//rds?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./rds"
-  # source = "./rds"
+  source = "./rds"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//rds"
   
   vpc_id            = module.vpc.vpc_id
   subnet_ids        = module.vpc.database_subnet_ids
@@ -371,9 +365,8 @@ When you specify the `domain` variable, the module automatically creates both pu
 
 ```hcl
 module "vpc" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./vpc"
-  # source = "./vpc"
+  source = "./vpc"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//vpc"
   
   project     = "my-project"
   environment = "prod"

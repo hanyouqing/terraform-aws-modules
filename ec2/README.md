@@ -79,9 +79,8 @@ EC2 instances are deployed in the VPC's public or private subnet with:
 
 ```hcl
 module "ec2" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//ec2?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./ec2"
-  # source = "./ec2"
+  source = "./ec2"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//ec2"
 
   project     = "my-project"
   environment = "test"
@@ -110,9 +109,8 @@ module "ec2" {
 
 ```hcl
 module "ec2" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//ec2?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./ec2"
-  # source = "./ec2"
+  source = "./ec2"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//ec2"
 
   project     = "my-project"
   environment = "prod"
@@ -150,9 +148,8 @@ infra tf output -s . -- -raw ssm_session_commands
 
 ```hcl
 module "ec2" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//ec2?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./ec2"
-  # source = "./ec2"
+  source = "./ec2"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//ec2"
 
   project     = "my-project"
   environment = "dev"
@@ -181,9 +178,8 @@ module "ec2" {
 
 ```hcl
 module "ec2" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//ec2?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./ec2"
-  # source = "./ec2"
+  source = "./ec2"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//ec2"
 
   project     = "my-project"
   environment = "prod"
@@ -216,9 +212,8 @@ module "ec2" {
 
 ```hcl
 module "ec2" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//ec2?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./ec2"
-  # source = "./ec2"
+  source = "./ec2"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//ec2"
 
   project     = "my-project"
   environment = "prod"

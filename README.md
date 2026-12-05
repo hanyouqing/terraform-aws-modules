@@ -152,17 +152,17 @@ infra tg plan -s ./terragrunt/dev/personal/us-east-1/vpc
 Use `-s .` when already in the example directory. Put native options and
 positional arguments after `--`, as in `infra tf plan -s . -- -out=tfplan`.
 
-### Switch between SSH and local module sources
+### Switch between local and remote module sources
 
-Examples use the GitHub SSH source by default and require GitHub SSH access.
-For a local checkout, comment the active `source` and uncomment the adjacent
-local `source`. Then rerun `infra tf init -s .` or `infra tg init -s .` from the
-example directory. Terragrunt source paths are relative to its configuration
-via the enclosing `root.hcl`. Adjust the commented paths if you copy a template
-to a different repository layout. Remote sources are pinned to the merged commit used for this change. Update the SHA
-after reviewing a release. CI selects the local sources in its checkout so example
-validation, lint and mock tests exercise the changes under review without GitHub
-SSH credentials.
+Terraform examples use checked-out modules by relative path. Each module block
+keeps an HTTPS Git source on the following comment line. To use the remote
+repository, comment the active local `source`, uncomment the HTTPS source, then
+run `infra tf init -s .` or `infra tg init -s .` from that example. The remote
+source follows the repository's latest default branch. Terragrunt local paths
+resolve from `root.hcl`. Adjust paths when copying examples to a different
+directory layout.
+
+CI validates the checked-out local modules directly.
 
 ## Prerequisites
 

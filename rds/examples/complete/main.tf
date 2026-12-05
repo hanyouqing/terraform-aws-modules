@@ -9,8 +9,8 @@ terraform {
 provider "aws" { region = var.region }
 
 module "rds" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//rds?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-  # source = "../../"
+  source = "../../"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//rds"
   project                      = var.project
   environment                  = var.environment
   identifier                   = "${var.project}-${var.environment}-pg"

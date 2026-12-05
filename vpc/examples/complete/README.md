@@ -230,18 +230,16 @@ After deployment, you can use the outputs to reference resources in other module
 
 ```hcl
 module "eks" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//eks?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./eks"
-  # source = "./eks"
+  source = "./eks"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//eks"
   
   vpc_id     = module.vpc.vpc_id
   subnet_ids = module.vpc.private_subnet_ids
 }
 
 module "rds" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//rds?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-# source = "./rds"
-  # source = "./rds"
+  source = "./rds"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//rds"
   
   vpc_id            = module.vpc.vpc_id
   subnet_ids        = module.vpc.database_subnet_ids

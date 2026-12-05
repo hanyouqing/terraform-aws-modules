@@ -21,8 +21,8 @@ provider "aws" {
 }
 
 module "vpc" {
-  source = "git::ssh://git@github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=2d0da38b5318c8d27d15f4d27a8dfc85d6a63ab9"
-  # source = "../../"
+  source = "../../"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//vpc"
 
   project     = var.project
   environment = var.environment
