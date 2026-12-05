@@ -63,6 +63,26 @@ jobs:
             echo "::endgroup::"
           done
 
+  mock-tests:
+    name: Offline AWS Module Tests
+    runs-on: ubuntu-latest
+    needs: fmt
+    env:
+      AWS_EC2_METADATA_DISABLED: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.16.5"
+      - name: Test AWS modules using mocked providers
+        run: |
+          set -euo pipefail
+          for dir in organizations tfstate identity-center control-tower account-baseline; do
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" test
+          done
+          bash organizations/tests/check-account-removal.sh
+
   lint:
     name: TFLint
     runs-on: ubuntu-latest
@@ -78,7 +98,7 @@ jobs:
       - name: Init TFLint
         run: tflint --init --config .tflint.hcl
       - name: Run TFLint
-        run: tflint --config .tflint.hcl --recursive
+        run: tflint --config "$PWD/.tflint.hcl" --recursive
 
   docs-check:
     name: Docs Drift Check

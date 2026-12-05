@@ -1,6 +1,4 @@
 locals {
-  name = "${var.project}-${var.environment}"
-
   bucket_name = var.bucket_name != null ? var.bucket_name : "${var.project}-terraform-state-${var.environment}"
   table_name  = var.dynamodb_table_name != null ? var.dynamodb_table_name : "${var.project}-terraform-state-lock-${var.environment}"
 

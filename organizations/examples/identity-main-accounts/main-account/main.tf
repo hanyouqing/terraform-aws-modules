@@ -10,8 +10,9 @@ terraform {
 }
 
 provider "aws" {
-  region  = var.region
-  profile = var.aws_profile
+  allowed_account_ids = [var.target_account_id]
+  region              = var.region
+  profile             = var.aws_profile
 
   dynamic "assume_role" {
     for_each = var.aws_assume_role_arn != null ? [1] : []
@@ -23,70 +24,38 @@ provider "aws" {
   }
 }
 
-resource "aws_iam_role" "team_roles" {
-  for_each = var.team_roles
+data "aws_partition" "current" {}
+data "aws_caller_identity" "current" {}
 
-  name = each.value.role_name
+locals {
+  account  = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}"
+  sso_path = var.identity_center_region == "us-east-1" ? "" : "${var.identity_center_region}/"
+}
 
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Effect = "Allow"
-        Principal = {
-          AWS = "arn:aws:iam::${var.identity_account_id}:role/${each.value.assume_role_name}"
-        }
-        Action = "sts:AssumeRole"
-        Condition = {
-          StringEquals = {
-            "sts:ExternalId" = each.value.external_id
+module "operations" {
+  source      = "../../../../iam-role"
+  project     = "organizations"
+  environment = "stg"
+  tags        = var.tags
+
+  roles = {
+    for key, team in var.team_roles : key => {
+      name                = team.role_name
+      managed_policy_arns = team.policy_arns
+      inline_policies     = team.inline_policies
+      assume_role_policy = jsonencode({
+        Version = "2012-10-17"
+        Statement = [{
+          Effect    = "Allow"
+          Action    = "sts:AssumeRole"
+          Principal = { AWS = "${local.account}:root" }
+          Condition = {
+            ArnLike = {
+              "aws:PrincipalArn" = "${local.account}:role/aws-reserved/sso.amazonaws.com/${local.sso_path}AWSReservedSSO_${team.permission_set_name}_????????????????"
+            }
           }
-        }
-      }
-    ]
-  })
-
-  tags = merge(
-    var.tags,
-    {
-      Name      = each.value.role_name
-      Purpose   = "Team role for ${each.key}"
-      Team      = each.key
-      ManagedBy = "terraform"
+        }]
+      })
     }
-  )
-}
-
-resource "aws_iam_role_policy_attachment" "team_policies" {
-  for_each = {
-    for team_role in flatten([
-      for team, config in var.team_roles : [
-        for policy_arn in config.policy_arns : {
-          key        = "${team}-${replace(policy_arn, "/", "-")}"
-          team       = team
-          role_name  = config.role_name
-          policy_arn = policy_arn
-        }
-      ]
-    ]) : team_role.key => team_role
   }
-
-  role       = aws_iam_role.team_roles[each.value.team].name
-  policy_arn = each.value.policy_arn
 }
-
-resource "aws_iam_role_policy" "team_inline_policies" {
-  for_each = {
-    for k, v in var.team_roles : k => v
-    if length(v.inline_policies) > 0
-  }
-
-  name = "${each.value.role_name}-inline-policy"
-  role = aws_iam_role.team_roles[each.key].id
-
-  policy = jsonencode({
-    Version   = "2012-10-17"
-    Statement = each.value.inline_policies
-  })
-}
-

@@ -1,0 +1,15 @@
+# Full 12-account topology: management is the existing provider account.
+# Populate only app-stg for the pilot. The remaining entries are illustrative.
+member_emails = {
+  identity = "aws+identity@example.com"
+  logs     = "aws+logs@example.com"
+  sec      = "aws+sec@example.com"
+  network  = "aws+network@example.com"
+  shared   = "aws+shared@example.com"
+  sandbox  = "aws+sandbox@example.com"
+  app-stg  = "aws+app-stg@example.com"
+  data-stg = "aws+data-stg@example.com"
+  app-prd  = "aws+app-prd@example.com"
+  data-prd = "aws+data-prd@example.com"
+  dr-prd   = "aws+dr-prd@example.com"
+}

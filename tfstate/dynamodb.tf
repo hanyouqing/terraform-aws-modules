@@ -1,4 +1,5 @@
 resource "aws_dynamodb_table" "terraform_state_lock" {
+  count        = var.enable_dynamodb_lock ? 1 : 0
   name         = local.table_name
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "LockID"
@@ -16,6 +17,10 @@ resource "aws_dynamodb_table" "terraform_state_lock" {
     enabled = true
   }
 
+  lifecycle {
+    prevent_destroy = true
+  }
+
   tags = merge(
     local.common_tags,
     {
@@ -25,3 +30,8 @@ resource "aws_dynamodb_table" "terraform_state_lock" {
   )
 }
 
+
+moved {
+  from = aws_dynamodb_table.terraform_state_lock
+  to   = aws_dynamodb_table.terraform_state_lock[0]
+}

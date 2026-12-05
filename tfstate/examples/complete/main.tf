@@ -27,9 +27,6 @@ module "tfstate" {
   enable_lifecycle_rule         = true
   enable_public_access_block    = true
 
-  # Prefer roles; enable only for break-glass local bootstrap.
-  create_iam_user       = var.create_iam_user
-  create_iam_access_key = var.create_iam_access_key
 
   code  = var.code
   owner = var.owner

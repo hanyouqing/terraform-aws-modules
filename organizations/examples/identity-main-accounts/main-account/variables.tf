@@ -31,50 +31,35 @@ variable "aws_assume_role_external_id" {
   default     = null
 }
 
-variable "identity_account_id" {
-  description = "Identity account ID"
-  type        = string
-}
-
-variable "main_account_id" {
-  description = "Main account ID"
+variable "identity_center_region" {
+  description = "Region hosting the organization IAM Identity Center instance"
   type        = string
 }
 
 variable "team_roles" {
-  description = "Map of team roles to create in main account"
+  description = "Optional approved custom roles trusted by named permission sets in the target account"
   type = map(object({
-    role_name        = string
-    assume_role_name = string
-    external_id      = string
-    policy_arns      = optional(list(string), [])
-    inline_policies = optional(list(object({
-      Effect   = string
-      Action   = list(string)
-      Resource = list(string)
-    })), [])
+    role_name           = string
+    permission_set_name = string
+    policy_arns         = optional(list(string), [])
+    inline_policies     = optional(map(string), {})
   }))
-  default = {
-    developers = {
-      role_name        = "Developers"
-      assume_role_name = "AssumeMainAccount-Developers"
-      external_id      = "assume-main-developers"
-      policy_arns      = ["arn:aws:iam::aws:policy/PowerUserAccess"]
-      inline_policies  = []
-    }
-    operations = {
-      role_name        = "Operations"
-      assume_role_name = "AssumeMainAccount-Operations"
-      external_id      = "assume-main-operations"
-      policy_arns      = ["arn:aws:iam::aws:policy/AdministratorAccess"]
-      inline_policies  = []
-    }
+  default = {}
+  validation {
+    condition = alltrue([
+      for role in values(var.team_roles) : can(regex("^[A-Za-z0-9+=,.@_-]{1,32}$", role.permission_set_name))
+    ])
+    error_message = "Provide the exact permission set name."
   }
 }
 
 variable "tags" {
-  description = "Additional tags"
+  description = "Additional role tags"
   type        = map(string)
   default     = {}
 }
 
+variable "target_account_id" {
+  description = "Account where users receive their Identity Center assignment and optional operation role"
+  type        = string
+}

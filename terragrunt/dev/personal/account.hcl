@@ -8,5 +8,5 @@ locals {
   project_prefix = get_env("TF_VAR_project", "acme")
   # Created once by the tfstate module (bootstrap with local backend first).
   state_bucket     = get_env("TF_BACKEND_BUCKET", "${local.project_prefix}-terraform-state-dev")
-  state_lock_table = get_env("TF_BACKEND_DYNAMODB_TABLE", "${local.project_prefix}-terraform-state-lock-dev")
+  state_lock_table = get_env("TF_BACKEND_DYNAMODB_TABLE", "")
 }

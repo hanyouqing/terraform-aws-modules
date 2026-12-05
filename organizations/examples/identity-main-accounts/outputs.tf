@@ -28,3 +28,12 @@ output "main_account_id" {
   description = "Main account ID - use this for assume role configuration"
 }
 
+output "identity_account_arn" {
+  value       = module.organizations.accounts["identity"].arn
+  description = "Identity account ARN"
+}
+
+output "main_account_arn" {
+  value       = module.organizations.accounts["main"].arn
+  description = "Main account ARN"
+}

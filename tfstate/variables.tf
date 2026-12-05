@@ -78,18 +78,6 @@ variable "enable_public_access_block" {
   default     = true
 }
 
-variable "create_iam_user" {
-  description = "Create a dedicated IAM user for Terraform state access (prefer SSO/roles when false)"
-  type        = bool
-  default     = false
-}
-
-variable "create_iam_access_key" {
-  description = "Create a long-lived access key for the IAM user (requires create_iam_user = true)"
-  type        = bool
-  default     = false
-}
-
 variable "code" {
   description = "Code repository and path tag (e.g. 'reponame:path/to/tfstate')"
   type        = string
@@ -106,4 +94,32 @@ variable "tags" {
   description = "Additional tags applied to all resources"
   type        = map(string)
   default     = {}
+}
+
+variable "enable_dynamodb_lock" {
+  description = "Keep a DynamoDB table for migration or legacy clients."
+  type        = bool
+  default     = false
+}
+
+variable "state_bucket" {
+  description = "Optional preconfigured versioned, encrypted private state bucket. Keep null for existing tfstate-managed buckets."
+  type = object({
+    name = string
+    arn  = string
+  })
+  default = null
+}
+
+variable "state_keys" {
+  description = "Map of names to exact state object keys for generated backend role policies. Use the default Terraform workspace."
+  type        = map(string)
+  default     = { default = "terraform.tfstate" }
+
+  validation {
+    condition = alltrue([
+      for key in values(var.state_keys) : can(regex("^[A-Za-z0-9_./-]+[.]tfstate$", key)) && !startswith(key, "/")
+    ])
+    error_message = "State keys must be relative .tfstate paths without IAM wildcards or policy variables."
+  }
 }

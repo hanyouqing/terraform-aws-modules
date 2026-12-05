@@ -16,12 +16,12 @@ locals {
         Statement = concat(
           length(role.trusted_services) > 0 ? [{
             Effect    = "Allow"
-            Principal = { Service = length(role.trusted_services) == 1 ? role.trusted_services[0] : role.trusted_services }
+            Principal = { Service = role.trusted_services }
             Action    = "sts:AssumeRole"
           }] : [],
           length(role.trusted_principals) > 0 ? [{
             Effect    = "Allow"
-            Principal = { AWS = length(role.trusted_principals) == 1 ? role.trusted_principals[0] : role.trusted_principals }
+            Principal = { AWS = role.trusted_principals }
             Action    = "sts:AssumeRole"
           }] : [],
           role.github_oidc != null ? [{

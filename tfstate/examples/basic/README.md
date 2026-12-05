@@ -1,11 +1,5 @@
-# Basic tfstate bootstrap (no IAM user / access keys)
+# Basic tfstate bootstrap
 
-Creates an encrypted, versioned S3 bucket and DynamoDB lock table. Authenticate with SSO or a role.
+Creates an encrypted, versioned S3 backend bucket with S3 lockfiles. Use a short-lived AWS role.
 
-```bash
-cp terraform.tfvars.example terraform.tfvars
-terraform init
-terraform plan
-```
-
-After apply, point Terragrunt `account.hcl` at the bucket and table names.
+See the [module migration guide](../../README.md) and the [single-account bootstrap](../single-account/).
