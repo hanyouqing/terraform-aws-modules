@@ -13,11 +13,6 @@ variable "environment" {
   }
 }
 
-variable "tags" {
-  description = "Additional tags merged into all resources"
-  type        = map(string)
-  default     = {}
-}
 
 variable "region" {
   description = "AWS region"
@@ -39,10 +34,3 @@ variable "security_group_ids" {
   description = "Security group IDs"
   type        = list(string)
 }
-
-variable "certificate_arn" {
-  description = "ACM certificate ARN for HTTPS listeners"
-  type        = string
-  default     = null
-}
-

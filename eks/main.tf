@@ -24,14 +24,24 @@ resource "aws_iam_role" "cluster" {
   tags               = merge(local.common_tags, { Name = "${local.name}-eks-cluster" })
 }
 
-resource "aws_iam_role_policy_attachment" "cluster_AmazonEKSClusterPolicy" {
+resource "aws_iam_role_policy_attachment" "cluster_amazon_eks_cluster_policy" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
   role       = aws_iam_role.cluster.name
 }
 
-resource "aws_iam_role_policy_attachment" "cluster_AmazonEKSVPCResourceController" {
+resource "aws_iam_role_policy_attachment" "cluster_amazon_eks_vpc_resource_controller" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSVPCResourceController"
   role       = aws_iam_role.cluster.name
+}
+
+moved {
+  from = aws_iam_role_policy_attachment.cluster_AmazonEKSClusterPolicy
+  to   = aws_iam_role_policy_attachment.cluster_amazon_eks_cluster_policy
+}
+
+moved {
+  from = aws_iam_role_policy_attachment.cluster_AmazonEKSVPCResourceController
+  to   = aws_iam_role_policy_attachment.cluster_amazon_eks_vpc_resource_controller
 }
 
 resource "aws_cloudwatch_log_group" "cluster" {
@@ -65,8 +75,8 @@ resource "aws_eks_cluster" "this" {
   }
 
   depends_on = [
-    aws_iam_role_policy_attachment.cluster_AmazonEKSClusterPolicy,
-    aws_iam_role_policy_attachment.cluster_AmazonEKSVPCResourceController,
+    aws_iam_role_policy_attachment.cluster_amazon_eks_cluster_policy,
+    aws_iam_role_policy_attachment.cluster_amazon_eks_vpc_resource_controller,
     aws_cloudwatch_log_group.cluster,
   ]
 

@@ -19,15 +19,3 @@ EOT
 
   file_permission = "0644"
 }
-
-output "ssh_config_file_path" {
-  description = "Path to the generated SSH config file"
-  value       = length(local.instances_output) > 0 ? local.ssh_config_file_path : null
-}
-
-output "ssh_config_file_content" {
-  description = "Content of the generated SSH config file"
-  value       = length(local.instances_output) > 0 ? local_file.ssh_config[0].content : null
-  sensitive   = false
-}
-

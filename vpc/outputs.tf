@@ -313,10 +313,10 @@ output "allowlist_prefix_list_ids_map" {
   description = "Map of allowlist prefix list IDs by name (format: {name => id})"
   value = merge(
     length(aws_ec2_managed_prefix_list.allowlist_ipv4) > 0 ? {
-      "${aws_ec2_managed_prefix_list.allowlist_ipv4[0].name}" = aws_ec2_managed_prefix_list.allowlist_ipv4[0].id
+      (aws_ec2_managed_prefix_list.allowlist_ipv4[0].name) = aws_ec2_managed_prefix_list.allowlist_ipv4[0].id
     } : {},
     length(aws_ec2_managed_prefix_list.allowlist_ipv6) > 0 ? {
-      "${aws_ec2_managed_prefix_list.allowlist_ipv6[0].name}" = aws_ec2_managed_prefix_list.allowlist_ipv6[0].id
+      (aws_ec2_managed_prefix_list.allowlist_ipv6[0].name) = aws_ec2_managed_prefix_list.allowlist_ipv6[0].id
     } : {}
   )
 }
@@ -326,10 +326,10 @@ output "allowlist_prefix_list_arns_map" {
   description = "Map of allowlist prefix list ARNs by name (format: {name => arn})"
   value = merge(
     length(aws_ec2_managed_prefix_list.allowlist_ipv4) > 0 ? {
-      "${aws_ec2_managed_prefix_list.allowlist_ipv4[0].name}" = aws_ec2_managed_prefix_list.allowlist_ipv4[0].arn
+      (aws_ec2_managed_prefix_list.allowlist_ipv4[0].name) = aws_ec2_managed_prefix_list.allowlist_ipv4[0].arn
     } : {},
     length(aws_ec2_managed_prefix_list.allowlist_ipv6) > 0 ? {
-      "${aws_ec2_managed_prefix_list.allowlist_ipv6[0].name}" = aws_ec2_managed_prefix_list.allowlist_ipv6[0].arn
+      (aws_ec2_managed_prefix_list.allowlist_ipv6[0].name) = aws_ec2_managed_prefix_list.allowlist_ipv6[0].arn
     } : {}
   )
 }
@@ -786,10 +786,10 @@ output "route53_zone_ids_map" {
   description = "Map of Route53 hosted zone IDs by name (format: {name => zone_id}). Includes both public and private hosted zones when domain is specified."
   value = merge(
     var.domain != null ? {
-      "${aws_route53_zone.public[0].name}" = aws_route53_zone.public[0].zone_id
+      (aws_route53_zone.public[0].name) = aws_route53_zone.public[0].zone_id
     } : {},
     var.domain != null ? {
-      "${aws_route53_zone.private[0].name}" = aws_route53_zone.private[0].zone_id
+      (aws_route53_zone.private[0].name) = aws_route53_zone.private[0].zone_id
     } : {}
   )
 }
@@ -799,10 +799,10 @@ output "route53_zone_arns_map" {
   description = "Map of Route53 hosted zone ARNs by name (format: {name => arn}). Includes both public and private hosted zones when domain is specified."
   value = merge(
     var.domain != null ? {
-      "${aws_route53_zone.public[0].name}" = aws_route53_zone.public[0].arn
+      (aws_route53_zone.public[0].name) = aws_route53_zone.public[0].arn
     } : {},
     var.domain != null ? {
-      "${aws_route53_zone.private[0].name}" = aws_route53_zone.private[0].arn
+      (aws_route53_zone.private[0].name) = aws_route53_zone.private[0].arn
     } : {}
   )
 }
@@ -812,10 +812,10 @@ output "route53_zone_name_servers_map" {
   description = "Map of Route53 hosted zone name servers by name (format: {name => [name_servers]}). Includes both public and private hosted zones when domain is specified."
   value = merge(
     var.domain != null ? {
-      "${aws_route53_zone.public[0].name}" = aws_route53_zone.public[0].name_servers
+      (aws_route53_zone.public[0].name) = aws_route53_zone.public[0].name_servers
     } : {},
     var.domain != null ? {
-      "${aws_route53_zone.private[0].name}" = aws_route53_zone.private[0].name_servers
+      (aws_route53_zone.private[0].name) = aws_route53_zone.private[0].name_servers
     } : {}
   )
 }

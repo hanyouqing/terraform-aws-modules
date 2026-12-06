@@ -18,17 +18,6 @@ provider "aws" {
 }
 
 # VPC module must be deployed first
-data "terraform_remote_state" "vpc" {
-  backend   = "s3"
-  workspace = terraform.workspace
-
-  config = {
-    bucket               = var.vpc_remote_state_bucket
-    key                  = var.vpc_remote_state_key
-    region               = var.region
-    workspace_key_prefix = "env:dev"
-  }
-}
 
 module "ec2" {
   source = "../../"
