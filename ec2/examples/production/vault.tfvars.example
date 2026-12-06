@@ -1,0 +1,95 @@
+region     = "us-east-1"
+account_id = "111122223333"
+name       = "platform-vault"
+
+network = {
+  vpc_id = "vpc-0123456789abcdef0"
+  private_subnet_ids_map = {
+    a = "subnet-00000000000000001"
+    b = "subnet-00000000000000002"
+    c = "subnet-00000000000000003"
+  }
+}
+
+vault = {
+  kms_key_arn     = "arn:aws:kms:us-east-1:111122223333:key/11111111-1111-4111-8111-111111111111"
+  tls_server_name = "vault.internal.example.com"
+}
+
+nodes = {
+  vault-1 = {
+    role                 = "vault"
+    subnet_key           = "a"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-vault"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:vault-1-example"
+    root_volume_size_gib = 30
+    data_volume_id       = "vol-00000000000000001"
+    private_ip           = "10.0.1.11"
+    target_groups = {
+      api = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/vault-api/0000000000000000"
+    }
+  }
+  vault-2 = {
+    role                 = "vault"
+    subnet_key           = "a"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-vault"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:vault-2-example"
+    root_volume_size_gib = 30
+    data_volume_id       = "vol-00000000000000002"
+    private_ip           = "10.0.1.12"
+    target_groups = {
+      api = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/vault-api/0000000000000000"
+    }
+  }
+  vault-3 = {
+    role                 = "vault"
+    subnet_key           = "b"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-vault"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:vault-3-example"
+    root_volume_size_gib = 30
+    data_volume_id       = "vol-00000000000000003"
+    private_ip           = "10.0.2.13"
+    target_groups = {
+      api = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/vault-api/0000000000000000"
+    }
+  }
+  vault-4 = {
+    role                 = "vault"
+    subnet_key           = "b"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-vault"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:vault-4-example"
+    root_volume_size_gib = 30
+    data_volume_id       = "vol-00000000000000004"
+    private_ip           = "10.0.2.14"
+    target_groups = {
+      api = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/vault-api/0000000000000000"
+    }
+  }
+  vault-5 = {
+    role                 = "vault"
+    subnet_key           = "c"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-vault"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:vault-5-example"
+    root_volume_size_gib = 30
+    data_volume_id       = "vol-00000000000000005"
+    private_ip           = "10.0.3.15"
+    target_groups = {
+      api = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/vault-api/0000000000000000"
+    }
+  }
+}

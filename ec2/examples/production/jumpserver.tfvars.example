@@ -1,0 +1,48 @@
+region     = "us-east-1"
+account_id = "111122223333"
+name       = "platform-jumpserver"
+
+network = {
+  vpc_id = "vpc-0123456789abcdef0"
+  private_subnet_ids_map = {
+    a = "subnet-00000000000000001"
+    b = "subnet-00000000000000002"
+    c = "subnet-00000000000000003"
+  }
+}
+
+application_endpoints = {
+  jumpserver = {
+    database_host = "jumpserver-writer.internal.example.com"
+    redis_host    = "jumpserver-redis.internal.example.com"
+  }
+}
+
+nodes = {
+  jumpserver-1 = {
+    role                 = "jumpserver"
+    subnet_key           = "a"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-jumpserver"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:jumpserver-1-example"
+    root_volume_size_gib = 30
+    target_groups = {
+      service = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/jumpserver-web/0000000000000000"
+    }
+  }
+  jumpserver-2 = {
+    role                 = "jumpserver"
+    subnet_key           = "b"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-jumpserver"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:jumpserver-2-example"
+    root_volume_size_gib = 30
+    target_groups = {
+      service = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/jumpserver-web/0000000000000000"
+    }
+  }
+}

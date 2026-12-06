@@ -77,7 +77,7 @@ jobs:
       - name: Test AWS modules using mocked providers
         run: |
           set -euo pipefail
-          for dir in organizations tfstate identity-center control-tower account-baseline ec2 secrets-manager vpc; do
+          for dir in organizations tfstate identity-center control-tower account-baseline ec2 ec2/production secrets-manager vpc; do
             terraform -chdir="$dir" init -backend=false -input=false
             terraform -chdir="$dir" test
           done
