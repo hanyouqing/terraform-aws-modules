@@ -15,6 +15,7 @@ provider "aws" {
 
 module "tfstate" {
   source = "../../"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//tfstate"
 
   project     = var.project
   environment = var.environment

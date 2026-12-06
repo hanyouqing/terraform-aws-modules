@@ -25,11 +25,11 @@ infra tg plan -e dev -s personal/us-east-1/vpc
 infra tg plan -e dev -s personal/us-east-1/ec2
 ```
 
-Or raw Terragrunt:
+To run from the unit directory:
 
 ```bash
 cd terragrunt/dev/personal/us-east-1/vpc
-terragrunt plan
+infra tg plan -s .
 ```
 
 ## Bootstrap

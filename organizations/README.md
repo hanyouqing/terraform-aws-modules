@@ -19,29 +19,29 @@ organizational_units = [
 先暂停写入并安全备份 state，使用管理账号的短期角色。将真实名称、账号邮箱、现有父级和对应逻辑键写入配置。以下命令以调用方的 `module.organizations` 为例。
 
 ```sh
-terraform import 'module.organizations.aws_organizations_organization.this[0]' o-example1234
-terraform import 'module.organizations.aws_organizations_organizational_unit.ous["workloads"]' ou-abcd-11111111
-terraform import 'module.organizations.aws_organizations_organizational_unit.children["stg"]' ou-abcd-22222222
-terraform import 'module.organizations.aws_organizations_account.accounts["app-stg"]' 111122223333
+infra tf import -s . -- 'module.organizations.aws_organizations_organization.this[0]' o-example1234
+infra tf import -s . -- 'module.organizations.aws_organizations_organizational_unit.ous["workloads"]' ou-abcd-11111111
+infra tf import -s . -- 'module.organizations.aws_organizations_organizational_unit.children["stg"]' ou-abcd-22222222
+infra tf import -s . -- 'module.organizations.aws_organizations_account.accounts["app-stg"]' 111122223333
 ```
 
 组织自身的 import 仅用于选择 `manage_organization = true` 的调用方。现有组织默认通过 data source 读取。新建组织时，用预定的管理账号短期会话显式启用该选项。委派和可信访问按服务的引导流程配置。导入 OU 和账号后检查首次计划，确认现有资源没有创建、替换或移动。管理账号本身通过 `master_account_id` 引用。
 
-存量资源改键、已有嵌套 OU 改用 `parent_key`，或旧隐式根挂载改显式挂载时，先添加调用方 `moved` 块，或在独占维护窗口运行对应 `terraform state mv`。例子使用旧账号键 `Pilot`、旧 OU 键 `STG` 和策略键 `Guardrail`。
+存量资源改键、已有嵌套 OU 改用 `parent_key`，或旧隐式根挂载改显式挂载时，先添加调用方 `moved` 块，或在独占维护窗口运行对应 `infra tf state -s . -- mv`。例子使用旧账号键 `Pilot`、旧 OU 键 `STG` 和策略键 `Guardrail`。
 
 ```sh
-terraform state mv 'module.organizations.aws_organizations_account.accounts["Pilot"]' 'module.organizations.aws_organizations_account.accounts["app-stg"]'
-terraform state mv 'module.organizations.aws_organizations_organizational_unit.ous["STG"]' 'module.organizations.aws_organizations_organizational_unit.children["stg"]'
-terraform state mv 'module.organizations.aws_organizations_policy_attachment.scp_attachments["Guardrail-r-abcd"]' 'module.organizations.aws_organizations_policy_attachment.scp_attachments["[\"Guardrail\",\"root\"]"]'
+infra tf state -s . -- mv 'module.organizations.aws_organizations_account.accounts["Pilot"]' 'module.organizations.aws_organizations_account.accounts["app-stg"]'
+infra tf state -s . -- mv 'module.organizations.aws_organizations_organizational_unit.ous["STG"]' 'module.organizations.aws_organizations_organizational_unit.children["stg"]'
+infra tf state -s . -- mv 'module.organizations.aws_organizations_policy_attachment.scp_attachments["Guardrail-r-abcd"]' 'module.organizations.aws_organizations_policy_attachment.scp_attachments["[\"Guardrail\",\"root\"]"]'
 ```
 
-策略改键时还要移动 `scps` 实例和所有关联 attachment。可从 `terraform state list` 获取实际旧地址。保留每个既有根限制时，先显式声明并迁移挂载地址，再检查计划。若要解除既有根限制，将解除作为单独变更评审。已有挂载迁移到逻辑 OU 键时，新实例键为 `jsonencode([策略键, "ou", 挂载键])`。只有状态地址变动且 AWS 目标一致时，计划才应显示移动而无需解绑。
+策略改键时还要移动 `scps` 实例和所有关联 attachment。可从 `infra tf state -s . -- list` 获取实际旧地址。保留每个既有根限制时，先显式声明并迁移挂载地址，再检查计划。若要解除既有根限制，将解除作为单独变更评审。已有挂载迁移到逻辑 OU 键时，新实例键为 `jsonencode([策略键, "ou", 挂载键])`。只有状态地址变动且 AWS 目标一致时，计划才应显示移动而无需解绑。
 
 ## 账号移出审批
 
 账号设置 `prevent_destroy`，`close_on_deletion = true` 会被拒绝。日常部署角色应在角色策略或 permissions boundary 中显式拒绝 `organizations:RemoveAccountFromOrganization`、`organizations:CloseAccount` 和 `organizations:DeleteOrganization`。管理账号的角色示例见 [账号基线试点](../account-baseline/examples/pilot/)。
 
-移出前由组织管理员与账号所有者审批账号 ID、独立付款和登录能力、服务与 Control Tower 依赖、日志归属和回滚计划。审批后由单独的维护角色执行 AWS Organizations 移出操作。使用备份 state，在同一维护窗口同步移除对应 Terraform 配置与 state 绑定并复核无创建或删除。可先通过调用方 `removed`（`destroy = false`，适用于整条资源地址）或受控 `terraform state rm` 解管指定实例。删除整段 module 配置会绕过模块内生命周期保护，因此日常 AWS 角色的拒绝权限必不可少。账号关闭独立于移出审批。
+移出前由组织管理员与账号所有者审批账号 ID、独立付款和登录能力、服务与 Control Tower 依赖、日志归属和回滚计划。审批后由单独的维护角色执行 AWS Organizations 移出操作。使用备份 state，在同一维护窗口同步移除对应 Terraform 配置与 state 绑定并复核无创建或删除。可先通过调用方 `removed`（`destroy = false`，适用于整条资源地址）或受控 `infra tf state -s . -- rm` 解管指定实例。删除整段 module 配置会绕过模块内生命周期保护，因此日常 AWS 角色的拒绝权限必不可少。账号关闭独立于移出审批。
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

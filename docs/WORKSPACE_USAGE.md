@@ -1,23 +1,15 @@
 # Workspace usage
 
-Manage Terraform workspaces for `dev`, `test`, `stg`, and `prod`.
-
-## Wrapper
-
-```bash
-./terraform-wrapper.sh -e dev plan
-./terraform-wrapper.sh -e prod apply
-```
-
-## Direct script
+Manage Terraform workspaces for `dev`, `test`, `stg`, and `prod`. From the
+example root, initialize the backend and select the workspace before planning.
 
 ```bash
-./scripts/terraform-workspace.sh -e dev
-terraform plan
+infra tf init -s .
+infra tf workspace -s . -- select -or-create dev
+infra tf workspace -s . -- show
+infra tf plan -s .
 ```
 
-## Rules
-
-- Always select the correct workspace before plan/apply when not using Terragrunt.
-- Prefer Terragrunt env directories (`terragrunt/<account>/<region>/<env>/...`) for multi-env stacks; workspaces are optional for simple local runs.
-- Never apply prod from a dev workspace by accident—verify with `terraform workspace show`.
+If `TF_WORKSPACE` is exported, unset it first to select a workspace on disk.
+For Terragrunt, prefer separate environment directories under
+`terragrunt/<env>/<account>/<region>/<stack>/`.

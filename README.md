@@ -123,15 +123,46 @@ make help
 make fmt validate-modules docs
 ```
 
-### Terragrunt
+### Run an example with infra-cli
+
+Install `infra` from the adjacent infra-cli checkout, or use an existing
+installation with the `tf` and `tg` commands.
 
 ```bash
-# Bootstrap state once
-cd tfstate/examples/basic && terraform init && terraform apply
-
-# Configure terragrunt/dev/personal/account.hcl, then:
-cd terragrunt/dev/personal/us-east-1/vpc && terragrunt plan
+pipx install --editable '../infra-cli[server]'
+infra --version
 ```
+
+From the repository root, configure the example variables and review its plan
+before running apply. If you sourced `.env.sh` above, enable the interactive
+approval prompt with `TF_INPUT=true` for this apply.
+
+```bash
+infra tf init -s ./tfstate/examples/basic
+infra tf plan -s ./tfstate/examples/basic
+TF_INPUT=true infra tf apply -s ./tfstate/examples/basic
+```
+
+After configuring `terragrunt/dev/personal/account.hcl`, preview the VPC unit.
+
+```bash
+infra tg plan -s ./terragrunt/dev/personal/us-east-1/vpc
+```
+
+Use `-s .` when already in the example directory. Put native options and
+positional arguments after `--`, as in `infra tf plan -s . -- -out=tfplan`.
+
+### Switch between local and remote module sources
+
+Terraform examples use checked-out modules by relative path. Each module block
+keeps an HTTPS Git source on the following comment line. To use the remote
+repository, comment the active local `source`, uncomment the HTTPS source, then
+run `infra tf init -s .` or `infra tg init -s .` from that example. The remote
+source follows the repository's latest default branch. Terragrunt local paths
+resolve from `root.hcl`. Adjust paths when copying examples to a different
+directory layout.
+
+CI validates the checked-out local modules directly.
 
 ## Prerequisites
 

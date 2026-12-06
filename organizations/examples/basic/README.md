@@ -4,6 +4,6 @@ Minimal stack that can create a Sandbox OU. Authenticate with AWS SSO / profile 
 
 ```bash
 cp terraform.tfvars.example terraform.tfvars
-terraform init
-terraform plan
+infra tf init -s .
+infra tf plan -s .
 ```

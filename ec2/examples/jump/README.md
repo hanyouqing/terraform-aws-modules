@@ -36,17 +36,17 @@ cp terraform.tfvars.example terraform.tfvars
 
 4. Initialize Terraform:
 ```bash
-terraform init
+infra tf init -s .
 ```
 
 5. Review the plan:
 ```bash
-terraform plan
+infra tf plan -s .
 ```
 
 6. Apply the configuration:
 ```bash
-terraform apply
+infra tf apply -s .
 ```
 
 ## Configuration
@@ -83,20 +83,20 @@ terraform apply
 
 ```bash
 # Get instance ID
-terraform output instance_ids
+infra tf output -s . -- instance_ids
 
 # Connect via SSM
 aws ssm start-session --target <instance-id>
 
 # Or use the output command
-terraform output -raw ssm_session_commands
+infra tf output -s . -- -raw ssm_session_commands
 ```
 
 ### Via SSH
 
 ```bash
 # Get public IP
-terraform output instance_public_ips
+infra tf output -s . -- instance_public_ips
 
 # Connect via SSH
 ssh -i ~/.ssh/your-key.pem ubuntu@<public-ip>
@@ -106,7 +106,7 @@ ssh -i ~/.ssh/your-key.pem ubuntu@<public-ip>
 
 ```bash
 # Get JumpServer access URL
-terraform output jump_access_url
+infra tf output -s . -- jump_access_url
 
 # Open in browser
 # Default credentials: admin/admin (change immediately!)

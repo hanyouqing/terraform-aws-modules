@@ -33,7 +33,8 @@ locals {
 }
 
 module "operations" {
-  source      = "../../../../iam-role"
+  source = "../../../../iam-role"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//iam-role"
   project     = "organizations"
   environment = "stg"
   tags        = var.tags

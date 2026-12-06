@@ -79,7 +79,8 @@ EC2 instances are deployed in the VPC's public or private subnet with:
 
 ```hcl
 module "ec2" {
-  source = "path/to/ec2"
+  source = "./ec2"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//ec2"
 
   project     = "my-project"
   environment = "test"
@@ -108,7 +109,8 @@ module "ec2" {
 
 ```hcl
 module "ec2" {
-  source = "path/to/ec2"
+  source = "./ec2"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//ec2"
 
   project     = "my-project"
   environment = "prod"
@@ -139,14 +141,15 @@ module "ec2" {
 aws ssm start-session --target <instance-id>
 
 # Or use the output command
-terraform output -raw ssm_session_commands
+infra tf output -s . -- -raw ssm_session_commands
 ```
 
 ### Example with Spot Instances
 
 ```hcl
 module "ec2" {
-  source = "path/to/ec2"
+  source = "./ec2"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//ec2"
 
   project     = "my-project"
   environment = "dev"
@@ -175,7 +178,8 @@ module "ec2" {
 
 ```hcl
 module "ec2" {
-  source = "path/to/ec2"
+  source = "./ec2"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//ec2"
 
   project     = "my-project"
   environment = "prod"
@@ -208,7 +212,8 @@ module "ec2" {
 
 ```hcl
 module "ec2" {
-  source = "path/to/ec2"
+  source = "./ec2"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//ec2"
 
   project     = "my-project"
   environment = "prod"
@@ -651,7 +656,7 @@ This is a first-party module in this repository (not a wrapper around an externa
 - Verify security group allows HTTP (80) from your IP
 - Check JumpServer status: `cd /opt/jumpserver-installer-* && ./jmsctl.sh status`
 - Verify HTTP port configuration: Check `JUMPSERVER_HTTP_PORT` in config
-- Check instance public IP: Use `terraform output jumpserver_access_url`
+- Check instance public IP: Use `infra tf output -s . -- jumpserver_access_url`
 
 #### Database connection failed
 - Verify `jumpserver_db_password` is set correctly
@@ -812,7 +817,7 @@ kubectl get pods -A
 - EKS: DescribeAccessEntry, ListAccessEntries (for access entry management)
 
 **Important**: 
-- Ensure EKS cluster security group allows inbound traffic from jump server security group (check `terraform output jump_security_group_id`)
+- Ensure EKS cluster security group allows inbound traffic from jump server security group (check `infra tf output -s . -- jump_security_group_id`)
 - EKS Access Entry must be configured in EKS module for kubectl access (see `terraform/eks/eks-access-entry.tf`)
 
 #### JumpServer with External IAM Policies

@@ -85,12 +85,16 @@ variable "tags" {
   default     = {}
 }
 
+# Retained so existing callers can continue passing this legacy input.
+# tflint-ignore: terraform_unused_declarations
 variable "assume_role_arn" {
   description = "IAM role ARN to assume for cross-account access (optional)"
   type        = string
   default     = null
 }
 
+# Retained so existing callers can continue passing this legacy input.
+# tflint-ignore: terraform_unused_declarations
 variable "assume_role_external_id" {
   description = "External ID to use when assuming role (optional)"
   type        = string
@@ -98,6 +102,8 @@ variable "assume_role_external_id" {
   sensitive   = true
 }
 
+# Retained so existing callers can continue passing this legacy input.
+# tflint-ignore: terraform_unused_declarations
 variable "assume_role_session_name" {
   description = "Session name to use when assuming role"
   type        = string

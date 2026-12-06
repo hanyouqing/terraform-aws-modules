@@ -1,6 +1,3 @@
-data "aws_caller_identity" "current" {}
-data "aws_partition" "current" {}
-
 resource "aws_kms_key" "this" {
   for_each = var.keys
 

@@ -19,9 +19,9 @@ A minimal VPC configuration suitable for testing environments:
 cd examples/basic
 cp terraform.tfvars.example terraform.tfvars
 # Edit terraform.tfvars with your values
-terraform init
-terraform plan
-terraform apply
+infra tf init -s .
+infra tf plan -s .
+infra tf apply -s .
 ```
 
 **Estimated Cost**: ~$40-50/month
@@ -44,9 +44,9 @@ A production-ready VPC configuration with all features:
 cd examples/complete
 cp terraform.tfvars.example terraform.tfvars
 # Edit terraform.tfvars with your values (especially allowlist_ipv4_blocks)
-terraform init
-terraform plan
-terraform apply
+infra tf init -s .
+infra tf plan -s .
+infra tf apply -s .
 ```
 
 **Estimated Cost**: ~$140-150/month (production) or ~$75-85/month (non-production with single NAT)

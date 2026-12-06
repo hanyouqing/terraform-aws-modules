@@ -39,4 +39,4 @@ infra tf -e stg -s platform/networking
 | `stacks.main.tf.example` | `terraform/stacks/platform/networking/main.tf` |
 | `leaf.terragrunt.hcl.example` | leaf `terragrunt.hcl` (optional; matches scaffold) |
 
-Keep `examples/basic` for bare `terraform apply` / CI. This folder is for live wiring only.
+Run the standalone example with `infra tf plan -s ./vpc/examples/basic` from the modules repository root.

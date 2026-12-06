@@ -8,7 +8,8 @@ terraform {
 provider "aws" { region = var.region }
 
 module "sns" {
-  source      = "../../"
+  source = "../../"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//sns"
   project     = var.project
   environment = var.environment
   topics = {

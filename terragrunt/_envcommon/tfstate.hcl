@@ -11,6 +11,7 @@ locals {
 
 terraform {
   source = "${dirname(find_in_parent_folders("root.hcl"))}/../tfstate"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//tfstate"
 }
 
 inputs = {

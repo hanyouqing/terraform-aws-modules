@@ -13,11 +13,6 @@ variable "environment" {
   }
 }
 
-variable "tags" {
-  description = "Additional tags merged into all resources"
-  type        = map(string)
-  default     = {}
-}
 
 variable "region" {
   description = "AWS region"
@@ -28,10 +23,4 @@ variable "region" {
 variable "subnet_ids" {
   description = "Private subnet IDs"
   type        = list(string)
-}
-
-variable "encryption_kms_key_arn" {
-  description = "KMS key ARN for secrets encryption"
-  type        = string
-  default     = null
 }

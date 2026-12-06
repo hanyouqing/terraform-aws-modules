@@ -7,7 +7,8 @@ locals {
 }
 
 terraform {
-  source = "${dirname(find_in_parent_folders(\"root.hcl\"))}/../cloudwatch"
+  source = "${dirname(find_in_parent_folders("root.hcl"))}/../cloudwatch"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//cloudwatch"
 }
 
 inputs = {

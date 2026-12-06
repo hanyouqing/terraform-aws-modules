@@ -8,4 +8,4 @@ infra tf -e stg -s platform/eks
 ```
 
 Copy `_envcommon.eks.hcl.example` → `terragrunt/_envcommon/eks.hcl`.
-Keep `examples/basic` for bare Terraform / CI.
+Run the standalone example with `infra tf plan -s ./eks/examples/basic` from the modules repository root.

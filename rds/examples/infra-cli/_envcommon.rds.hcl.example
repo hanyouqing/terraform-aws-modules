@@ -9,8 +9,8 @@ locals {
 }
 
 terraform {
-  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//rds?ref=vX.Y.Z"
   source = "${dirname(find_in_parent_folders("root.hcl"))}/../rds"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//rds"
 }
 
 inputs = {

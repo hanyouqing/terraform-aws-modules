@@ -14,7 +14,8 @@ provider "aws" {
 }
 
 module "identity_center" {
-  source            = "../.."
+  source = "../.."
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//identity-center"
   instance_arn      = var.instance_arn
   identity_store_id = var.identity_store_id
   directory_type    = "EXTERNAL"

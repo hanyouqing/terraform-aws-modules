@@ -8,7 +8,8 @@ terraform {
 provider "aws" { region = var.region }
 
 module "secrets" {
-  source      = "../../"
+  source = "../../"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//secrets-manager"
   project     = var.project
   environment = var.environment
   secrets = {

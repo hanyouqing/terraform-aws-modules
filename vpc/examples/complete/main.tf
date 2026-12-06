@@ -15,6 +15,7 @@ provider "aws" {
 
 module "vpc" {
   source = "../../"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//vpc"
 
   project     = var.project
   environment = var.environment

@@ -65,9 +65,9 @@ cp terraform.tfvars.example terraform.tfvars
 
 6. Initialize and apply:
 ```bash
-terraform init
-terraform plan
-terraform apply
+infra tf init -s .
+infra tf plan -s .
+infra tf apply -s .
 ```
 
 ## Prerequisites
@@ -205,7 +205,7 @@ aws logs tail <log-group-name> --follow
 
 4. View outputs:
 ```bash
-terraform output
+infra tf output -s .
 ```
 
 ## Cost Optimization Tips

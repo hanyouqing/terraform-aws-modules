@@ -2,7 +2,8 @@
 #   infra tf -e stg -s platform/eks
 
 module "eks" {
-  source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//eks?ref=vX.Y.Z"
+  source = "../../../../eks"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//eks"
 
   project     = var.project
   environment = var.environment

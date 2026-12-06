@@ -9,6 +9,7 @@ provider "aws" { region = var.region }
 
 module "eks" {
   source = "../../"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//eks"
 
   project                = var.project
   environment            = var.environment

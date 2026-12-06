@@ -8,7 +8,8 @@ terraform {
 provider "aws" { region = var.region }
 
 module "ecr" {
-  source       = "../../"
+  source = "../../"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//ecr"
   project      = var.project
   environment  = var.environment
   repositories = { api = {} }

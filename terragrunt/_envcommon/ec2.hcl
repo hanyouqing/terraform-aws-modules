@@ -9,6 +9,7 @@ locals {
 
 terraform {
   source = "${dirname(find_in_parent_folders("root.hcl"))}/../ec2"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//ec2"
 }
 
 inputs = {

@@ -23,10 +23,6 @@ locals {
   single_nat = var.environment != "prod" ? true : var.single_nat_gateway
 
   # Validate subnet counts match availability zones
-  public_subnet_count   = length(var.public_subnets)
-  private_subnet_count  = length(var.private_subnets)
-  database_subnet_count = length(var.database_subnets)
-  az_count              = length(var.availability_zones)
 
   # Automatic CIDR calculation
   calculated_public_subnets = var.enable_auto_cidr ? [
@@ -142,9 +138,6 @@ locals {
   ] : var.database_subnet_ipv6_prefixes
 
   # VPC Peering connection keys for route mapping
-  vpc_peering_connection_keys = var.enable_vpc_peering ? {
-    for idx, peer in var.vpc_peering_connections : "${peer.peer_vpc_id}-${idx}" => peer
-  } : {}
 
   # Interface endpoints configuration
   interface_endpoints = {

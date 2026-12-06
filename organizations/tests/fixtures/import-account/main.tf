@@ -9,7 +9,8 @@ terraform {
 }
 
 module "organizations" {
-  source      = "../../.."
+  source = "../../.."
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//organizations"
   providers   = { aws = aws }
   project     = "test"
   environment = "stg"

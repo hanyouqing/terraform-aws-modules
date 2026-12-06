@@ -111,6 +111,8 @@ variable "single_nat_gateway" {
   default     = false
 }
 
+# Retained so existing callers can continue passing this legacy input.
+# tflint-ignore: terraform_unused_declarations
 variable "enable_vpn_gateway" {
   description = "Enable VPN Gateway"
   type        = bool
@@ -183,12 +185,16 @@ variable "tags" {
   default     = {}
 }
 
+# Retained so existing callers can continue passing this legacy input.
+# tflint-ignore: terraform_unused_declarations
 variable "assume_role_arn" {
   description = "IAM role ARN to assume for cross-account access (optional)"
   type        = string
   default     = null
 }
 
+# Retained so existing callers can continue passing this legacy input.
+# tflint-ignore: terraform_unused_declarations
 variable "assume_role_external_id" {
   description = "External ID to use when assuming role (optional)"
   type        = string
@@ -196,6 +202,8 @@ variable "assume_role_external_id" {
   sensitive   = true
 }
 
+# Retained so existing callers can continue passing this legacy input.
+# tflint-ignore: terraform_unused_declarations
 variable "assume_role_session_name" {
   description = "Session name to use when assuming role"
   type        = string
@@ -234,6 +242,8 @@ variable "allowlist_ipv6_blocks" {
   }
 }
 
+# Retained so existing callers can continue passing this legacy input.
+# tflint-ignore: terraform_unused_declarations
 variable "enable_public_security_group" {
   description = "Enable public security group with allowlist rules"
   type        = bool
@@ -253,6 +263,8 @@ variable "public_security_group_allowed_tcp_ports" {
   }
 }
 
+# Retained so existing callers can continue passing this legacy input.
+# tflint-ignore: terraform_unused_declarations
 variable "public_security_group_allowed_udp_ports" {
   description = "List of UDP ports to allow from allowlist Managed Prefix List (deprecated: all ports 0-65535 are now allowed to reduce security group rule count)"
   type        = list(number)
@@ -266,6 +278,8 @@ variable "public_security_group_allowed_udp_ports" {
   }
 }
 
+# Retained so existing callers can continue passing this legacy input.
+# tflint-ignore: terraform_unused_declarations
 variable "enable_ipv6_security_group_rules" {
   description = "Enable IPv6 security group rules. Disable if you hit AWS security group rule limits (60 rules per direction) and don't need IPv6 support."
   type        = bool
@@ -609,6 +623,8 @@ variable "cloudwatch_logs_kms_key_id" {
   default     = null
 }
 
+# Retained so existing callers can continue passing this legacy input.
+# tflint-ignore: terraform_unused_declarations
 variable "flow_log_s3_encryption_enabled" {
   description = "Enable encryption for S3 Flow Logs destination"
   type        = bool

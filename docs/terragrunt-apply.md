@@ -27,20 +27,19 @@ Example: `terragrunt/dev/personal/us-east-1/vpc`
 ## Commands
 
 ```bash
-# infra-cli
 export INFRA_REPO=/path/to/terraform-aws-modules
 infra tg plan -e dev -s personal/us-east-1/vpc
 
-# or raw
+# Or from the unit directory
 cd terragrunt/dev/personal/us-east-1/vpc
-terragrunt init
-terragrunt plan
-terragrunt apply
+infra tg init -s .
+infra tg plan -s .
+infra tg apply -s .
 ```
 
 ## Notes
 
 - Modules do not embed providers; Terragrunt generates `provider_tg.tf` and `backend.tf`.
 - `disable_dependency_optimization = true` so `mock_outputs` work for plan/validate.
-- Pin `terraform.source` to a git ref for production; local relative paths are fine for development.
+- Pin `terraform.source` to an approved Git tag or commit for production. To use the local checkout, switch to the adjacent commented source and rerun `infra tg init -s .`.
 - External live repos: copy snippets from `vpc|eks|rds/examples/infra-cli/`.

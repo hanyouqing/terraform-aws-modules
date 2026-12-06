@@ -313,10 +313,10 @@ output "allowlist_prefix_list_ids_map" {
   description = "Map of allowlist prefix list IDs by name (format: {name => id})"
   value = merge(
     length(aws_ec2_managed_prefix_list.allowlist_ipv4) > 0 ? {
-      "${aws_ec2_managed_prefix_list.allowlist_ipv4[0].name}" = aws_ec2_managed_prefix_list.allowlist_ipv4[0].id
+      (aws_ec2_managed_prefix_list.allowlist_ipv4[0].name) = aws_ec2_managed_prefix_list.allowlist_ipv4[0].id
     } : {},
     length(aws_ec2_managed_prefix_list.allowlist_ipv6) > 0 ? {
-      "${aws_ec2_managed_prefix_list.allowlist_ipv6[0].name}" = aws_ec2_managed_prefix_list.allowlist_ipv6[0].id
+      (aws_ec2_managed_prefix_list.allowlist_ipv6[0].name) = aws_ec2_managed_prefix_list.allowlist_ipv6[0].id
     } : {}
   )
 }
@@ -326,10 +326,10 @@ output "allowlist_prefix_list_arns_map" {
   description = "Map of allowlist prefix list ARNs by name (format: {name => arn})"
   value = merge(
     length(aws_ec2_managed_prefix_list.allowlist_ipv4) > 0 ? {
-      "${aws_ec2_managed_prefix_list.allowlist_ipv4[0].name}" = aws_ec2_managed_prefix_list.allowlist_ipv4[0].arn
+      (aws_ec2_managed_prefix_list.allowlist_ipv4[0].name) = aws_ec2_managed_prefix_list.allowlist_ipv4[0].arn
     } : {},
     length(aws_ec2_managed_prefix_list.allowlist_ipv6) > 0 ? {
-      "${aws_ec2_managed_prefix_list.allowlist_ipv6[0].name}" = aws_ec2_managed_prefix_list.allowlist_ipv6[0].arn
+      (aws_ec2_managed_prefix_list.allowlist_ipv6[0].name) = aws_ec2_managed_prefix_list.allowlist_ipv6[0].arn
     } : {}
   )
 }
@@ -786,10 +786,10 @@ output "route53_zone_ids_map" {
   description = "Map of Route53 hosted zone IDs by name (format: {name => zone_id}). Includes both public and private hosted zones when domain is specified."
   value = merge(
     var.domain != null ? {
-      "${aws_route53_zone.public[0].name}" = aws_route53_zone.public[0].zone_id
+      (aws_route53_zone.public[0].name) = aws_route53_zone.public[0].zone_id
     } : {},
     var.domain != null ? {
-      "${aws_route53_zone.private[0].name}" = aws_route53_zone.private[0].zone_id
+      (aws_route53_zone.private[0].name) = aws_route53_zone.private[0].zone_id
     } : {}
   )
 }
@@ -799,10 +799,10 @@ output "route53_zone_arns_map" {
   description = "Map of Route53 hosted zone ARNs by name (format: {name => arn}). Includes both public and private hosted zones when domain is specified."
   value = merge(
     var.domain != null ? {
-      "${aws_route53_zone.public[0].name}" = aws_route53_zone.public[0].arn
+      (aws_route53_zone.public[0].name) = aws_route53_zone.public[0].arn
     } : {},
     var.domain != null ? {
-      "${aws_route53_zone.private[0].name}" = aws_route53_zone.private[0].arn
+      (aws_route53_zone.private[0].name) = aws_route53_zone.private[0].arn
     } : {}
   )
 }
@@ -812,10 +812,10 @@ output "route53_zone_name_servers_map" {
   description = "Map of Route53 hosted zone name servers by name (format: {name => [name_servers]}). Includes both public and private hosted zones when domain is specified."
   value = merge(
     var.domain != null ? {
-      "${aws_route53_zone.public[0].name}" = aws_route53_zone.public[0].name_servers
+      (aws_route53_zone.public[0].name) = aws_route53_zone.public[0].name_servers
     } : {},
     var.domain != null ? {
-      "${aws_route53_zone.private[0].name}" = aws_route53_zone.private[0].name_servers
+      (aws_route53_zone.private[0].name) = aws_route53_zone.private[0].name_servers
     } : {}
   )
 }
@@ -857,16 +857,16 @@ ${var.domain != null ? join("\n", [
     "   ⚠️  PRODUCTION ENVIRONMENT DNS REQUIREMENTS:",
     "   - Production environment includes additional SANs: *.${var.domain}",
     "   - Ensure ALL DNS validation records are properly configured",
-    "   - Verify certificate validation: terraform output acm_certificate_validation_record_fqdns",
+    "   - Verify certificate validation: infra tf output -s . -- acm_certificate_validation_record_fqdns",
     "   - DNS propagation may take longer in production (up to 48 hours)",
     "   - Monitor ACM certificate status until validation completes",
     "",
     "   📋 For detailed DNS delegation instructions, see:",
-    "   terraform output zzz_hosted_zone_delegation_instructions"
+    "   infra tf output -s . -- zzz_hosted_zone_delegation_instructions"
     ]) : join("\n", [
     "   - Configure NS records in parent domain (${var.domain})",
-    "   - Get NS records: terraform output hosted_zone_name_servers_list",
-    "   - For detailed instructions: terraform output zzz_hosted_zone_delegation_instructions"
+    "   - Get NS records: infra tf output -s . -- hosted_zone_name_servers_list",
+    "   - For detailed instructions: infra tf output -s . -- zzz_hosted_zone_delegation_instructions"
   ])
 ]) : "   - No domain configured"}
 
@@ -1056,30 +1056,13 @@ resource "aws_lb" "main" {
 # Example: Create EKS cluster using VPC outputs
 
 module "eks" {
-  source = "terraform-aws-modules/eks/aws"
-  
-  cluster_name    = "your-project-dev-eks"
-  cluster_version = "1.28"
-  
-  # Use VPC outputs
-  vpc_id     = data.terraform_remote_state.vpc.outputs.vpc_id
-  subnet_ids = data.terraform_remote_state.vpc.outputs.private_subnet_ids
-  
-  # Use security groups
-  cluster_security_group_additional_rules = {
-    ingress_from_allowlist = {
-      type                     = "ingress"
-      from_port                = 443
-      to_port                  = 443
-      protocol                 = "tcp"
-      source_security_group_id = data.terraform_remote_state.vpc.outputs.security_group_ids_map["jump"]
-    }
-  }
-  
-  # Use allowlist prefix list for public access
-  cluster_endpoint_public_access_cidrs = [
-    data.terraform_remote_state.vpc.outputs.allowlist_prefix_list_id_ipv4
-  ]
+  source = "../eks"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//eks"
+
+  project                = "your-project"
+  environment            = "dev"
+  subnet_ids             = data.terraform_remote_state.vpc.outputs.private_subnet_ids
+  endpoint_public_access = false
 }
 
 7. VPC Endpoints Example
@@ -1160,7 +1143,7 @@ database_subnet_group_id  = data.terraform_remote_state.vpc.outputs.database_sub
   * Workspace matches (if using workspaces)
   * Region matches
 - If outputs are null, ensure VPC module has been applied successfully
-- Use terraform state list to verify outputs are available
+- Use infra tf state -s . -- list to verify outputs are available
 
 Last Applied: ${timestamp()} by ${local.caller_user_arn}
 EOT

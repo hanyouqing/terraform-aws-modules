@@ -4,7 +4,8 @@
 #   infra tf -e stg -s platform/networking
 
 module "vpc" {
-  source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//vpc?ref=vX.Y.Z"
+  source = "../../../../vpc"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//vpc"
   # Or relative while developing: source = "../../../../vpc"
 
   project     = var.project

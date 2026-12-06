@@ -135,12 +135,6 @@ locals {
   )
 
   # Subnet selection logic
-  default_subnet_type = var.subnet_type
-  default_subnet_id = var.subnet_id != null ? var.subnet_id : (
-    var.subnet_type == "private" ? local.resolved_private_subnet_ids[0] : (
-      var.subnet_type == "database" ? local.resolved_database_subnet_ids[0] : local.resolved_public_subnet_ids[0]
-    )
-  )
 
   # User data script selection
   userdata_script_path = var.enable_jump ? "files/jumpserver.ubuntu-24.04.sh" : (var.gitlab_enabled ? "files/gitlab.ubuntu-24.04.sh" : (var.netbird_enabled ? "files/netbird.ubuntu-24.04.sh" : var.userdata_script_path))
@@ -465,7 +459,6 @@ locals {
   }
 
   # Legacy: Global security group IDs (for backward compatibility)
-  security_group_ids_resolved = var.security_group_ids != null ? var.security_group_ids : [aws_security_group.main.id]
 
   # Instance map for outputs
   instances_output = {

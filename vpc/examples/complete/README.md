@@ -35,17 +35,17 @@ cp terraform.tfvars.example terraform.tfvars
 
 3. Initialize Terraform:
 ```bash
-terraform init
+infra tf init -s .
 ```
 
 4. Review the plan:
 ```bash
-terraform plan
+infra tf plan -s .
 ```
 
 5. Apply the configuration:
 ```bash
-terraform apply
+infra tf apply -s .
 ```
 
 ## Configuration
@@ -192,20 +192,20 @@ After deployment, add NS records in your parent domain DNS provider:
 
 ```bash
 # View formatted NS records (easy copy-paste)
-terraform output hosted_zone_ns_records_formatted
+infra tf output -s . -- hosted_zone_ns_records_formatted
 
 # View detailed instructions for various DNS providers
-terraform output zzz_hosted_zone_delegation_instructions
+infra tf output -s . -- zzz_hosted_zone_delegation_instructions
 
 # View NS records list (for programmatic use)
-terraform output hosted_zone_ns_records_list
+infra tf output -s . -- hosted_zone_ns_records_list
 
 # View NS records object (structured format)
-terraform output hosted_zone_ns_records
+infra tf output -s . -- hosted_zone_ns_records
 ```
 
 **Quick Steps**:
-1. Run `terraform output hosted_zone_ns_records_formatted` to get formatted NS records
+1. Run `infra tf output -s . -- hosted_zone_ns_records_formatted` to get formatted NS records
 2. Copy the NS records
 3. Add them to your parent domain DNS provider (Cloudflare, GoDaddy, Namecheap, etc.)
 4. Set Proxy status to "DNS only" if using Cloudflare
@@ -230,14 +230,16 @@ After deployment, you can use the outputs to reference resources in other module
 
 ```hcl
 module "eks" {
-  source = "path/to/eks-module"
+  source = "./eks"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//eks"
   
   vpc_id     = module.vpc.vpc_id
   subnet_ids = module.vpc.private_subnet_ids
 }
 
 module "rds" {
-  source = "path/to/rds-module"
+  source = "./rds"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//rds"
   
   vpc_id            = module.vpc.vpc_id
   subnet_ids        = module.vpc.database_subnet_ids

@@ -43,17 +43,17 @@ cp terraform.tfvars.example terraform.tfvars
 
 5. Initialize Terraform:
 ```bash
-terraform init
+infra tf init -s .
 ```
 
 6. Review the plan:
 ```bash
-terraform plan
+infra tf plan -s .
 ```
 
 7. Apply the configuration:
 ```bash
-terraform apply
+infra tf apply -s .
 ```
 
 ## Configuration
@@ -81,7 +81,7 @@ ssh -i ~/.ssh/your-key.pem ubuntu@<public-ip>
 
 Get the public IP from outputs:
 ```bash
-terraform output jump_instance_public_ip
+infra tf output -s . -- jump_instance_public_ip
 ```
 
 ## Cost Considerations

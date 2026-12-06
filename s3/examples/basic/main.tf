@@ -8,7 +8,8 @@ terraform {
 provider "aws" { region = var.region }
 
 module "s3" {
-  source      = "../../"
+  source = "../../"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//s3"
   project     = var.project
   environment = var.environment
   buckets = {

@@ -7,15 +7,15 @@ Terragrunt 的账号配置可设置 `state_region`、`state_kms_arn`，并通过
 ## DynamoDB 迁移
 
 1. 冻结 backend 自动化变更，盘点操作员、CI、Terragrunt 和所有 workspace。备份各 state、S3 version ID、配置和现有 table 名。旧模块升级前传入 `enable_dynamodb_lock = true` 及现有 table 名，保留 bucket 默认管理路径。模块的 `moved` 块迁移 bucket 及 table 的 state 地址。
-2. 升级全部客户端并授予精确 state key 和 `.tflock` 权限。需要双锁的角色用输出中的 DynamoDB 权限。为已纳管的 Terragrunt 账号显式保留 `state_lock_table`（示例读取 `TF_BACKEND_DYNAMODB_TABLE`），同时启用 `use_lockfile`。保持 bucket、region、key 和 workspace 前缀一致。只更新锁配置时执行 `terraform init -reconfigure`，Terragrunt 使用相应的 `terragrunt init -reconfigure`。
+2. 升级全部客户端并授予精确 state key 和 `.tflock` 权限。需要双锁的角色用输出中的 DynamoDB 权限。为已纳管的 Terragrunt 账号显式保留 `state_lock_table`（示例读取 `TF_BACKEND_DYNAMODB_TABLE`），同时启用 `use_lockfile`。保持 bucket、region、key 和 workspace 前缀一致。只更新锁配置时执行 `infra tf init -s . -- -reconfigure`，Terragrunt 使用相应的 `infra tg init -s . -- -reconfigure`。
 3. 在测试 key 上验证新客户端同时竞争 S3、DynamoDB 锁，确认旧客户端仍会被 DynamoDB 锁阻止。对每种实际执行方式确认 state lineage、serial、S3 版本和可正常读取的 plan。
-4. 确认所有客户端都用双锁后，冻结写入并逐一移除 backend 的 `dynamodb_table`，重新初始化，同时保留表。解冻后复测 S3 锁竞争。回滚时冻结写入，再统一恢复双锁。确认旧客户端无法写入、观察期通过且批准退役后，先备份并受控解管 table（`terraform state rm 'module.tfstate.aws_dynamodb_table.terraform_state_lock[0]'`），再关闭模块选项并由维护角色删除 AWS 表。若 table 仍服务其他 backend 或 workspace，继续保留。
+4. 确认所有客户端都用双锁后，冻结写入并逐一移除 backend 的 `dynamodb_table`，重新初始化，同时保留表。解冻后复测 S3 锁竞争。回滚时冻结写入，再统一恢复双锁。确认旧客户端无法写入、观察期通过且批准退役后，先备份并受控解管 table（`infra tf state -s . -- rm 'module.tfstate.aws_dynamodb_table.terraform_state_lock[0]'`），再关闭模块选项并由维护角色删除 AWS 表。若 table 仍服务其他 backend 或 workspace，继续保留。
 
 ## 存量 backend 切换
 
 保持已有 bucket 的管理配置时，保留 `state_bucket = null`。只有已由其他配置管理的 bucket 才传入 `state_bucket`。若同一 bucket 需要换 Terraform 所有者，先备份两个 state，规划 bucket 及其版本控制、加密、public access block、ownership、lifecycle 和 bucket policy 的地址迁移。先在隔离环境演练，维护窗口中保持单一写入者，并确认两边计划均没有 bucket 或附件删除。该所有权迁移与 Terraform state 文件迁移分别审批。
 
-确需更换 backend bucket、Region 或 key 时，冻结相关 root 的写入，记录源及目标 backend 配置，逐个 workspace 备份 state 并核验目标加密、权限、版本控制与锁。使用获批短期角色运行 `terraform init -migrate-state`，核对目标 state 的 lineage、serial、地址清单及空变更计划，再切换所有写入者。源 state 保持只读以便回退。若切换后已有目标写入，回退前先冻结并核对最新 state，避免回退到过期副本。
+确需更换 backend bucket、Region 或 key 时，冻结相关 root 的写入，记录源及目标 backend 配置，逐个 workspace 备份 state 并核验目标加密、权限、版本控制与锁。使用获批短期角色运行 `infra tf init -s . -- -migrate-state`，核对目标 state 的 lineage、serial、地址清单及空变更计划，再切换所有写入者。源 state 保持只读以便回退。若切换后已有目标写入，回退前先冻结并核对最新 state，避免回退到过期副本。
 
 ## 旧 IAM 凭证退役
 

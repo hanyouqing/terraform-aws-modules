@@ -2,6 +2,6 @@
 
 ```bash
 cp terraform.tfvars.example terraform.tfvars
-terraform init
-terraform plan
+infra tf init -s .
+infra tf plan -s .
 ```

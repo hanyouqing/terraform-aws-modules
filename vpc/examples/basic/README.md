@@ -25,17 +25,17 @@ cp terraform.tfvars.example terraform.tfvars
 
 3. Initialize Terraform:
 ```bash
-terraform init
+infra tf init -s .
 ```
 
 4. Review the plan:
 ```bash
-terraform plan
+infra tf plan -s .
 ```
 
 5. Apply the configuration:
 ```bash
-terraform apply
+infra tf apply -s .
 ```
 
 ## Configuration
@@ -139,7 +139,8 @@ After deployment, you can use the outputs to reference the VPC and subnets in ot
 
 ```hcl
 module "eks" {
-  source = "path/to/eks-module"
+  source = "./eks"
+  # source = "git::https://github.com/hanyouqing/terraform-aws-modules.git//eks"
   
   vpc_id     = module.vpc.vpc_id
   subnet_ids = module.vpc.private_subnet_ids
@@ -152,10 +153,10 @@ If you configured the `domain` variable, you'll need to delegate DNS to Route53:
 
 ```bash
 # View NS records for DNS delegation
-terraform output hosted_zone_ns_records_formatted
+infra tf output -s . -- hosted_zone_ns_records_formatted
 
 # View detailed instructions
-terraform output zzz_hosted_zone_delegation_instructions
+infra tf output -s . -- zzz_hosted_zone_delegation_instructions
 ```
 
 Add the NS records to your parent domain's DNS provider (Cloudflare, GoDaddy, etc.) to complete DNS delegation.
