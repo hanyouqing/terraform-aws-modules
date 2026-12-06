@@ -1,5 +1,10 @@
 # EC2 Instance Terraform Module
 
+For private multi-AZ GitLab CE and Runner, Vault Community, or JumpServer
+Community deployments, see the [EC2 production workload module](production/).
+It consumes existing VPC, load-balancing and data resources.
+
+
 A production-ready Terraform module for creating AWS EC2 instances running Ubuntu 24.04 LTS (or other operating systems), configured with security best practices and automated system setup. It optionally includes automatic deployment of [JumpServer](https://jumpserver.com), an open-source Privileged Access Management (PAM) platform, or GitLab Community Edition.
 
 ## Features

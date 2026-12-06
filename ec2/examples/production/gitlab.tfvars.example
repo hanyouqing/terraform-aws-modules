@@ -1,0 +1,163 @@
+region     = "us-east-1"
+account_id = "111122223333"
+name       = "platform-gitlab"
+
+network = {
+  vpc_id = "vpc-0123456789abcdef0"
+  private_subnet_ids_map = {
+    a = "subnet-00000000000000001"
+    b = "subnet-00000000000000002"
+    c = "subnet-00000000000000003"
+  }
+}
+
+application_endpoints = {
+  gitlab = {
+    database_host = "gitlab-writer.internal.example.com"
+    redis_host    = "gitlab-redis.internal.example.com"
+  }
+}
+
+nodes = {
+  gitlab-app-1 = {
+    role                 = "gitlab_app"
+    subnet_key           = "a"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-gitlab-app"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:gitlab-app-1-example"
+    root_volume_size_gib = 30
+    target_groups = {
+      service = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/gitlab-web/0000000000000000"
+    }
+  }
+  gitlab-app-2 = {
+    role                 = "gitlab_app"
+    subnet_key           = "b"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-gitlab-app"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:gitlab-app-2-example"
+    root_volume_size_gib = 30
+    target_groups = {
+      service = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/gitlab-web/0000000000000000"
+    }
+  }
+  gitlab-sidekiq-1 = {
+    role                 = "gitlab_sidekiq"
+    subnet_key           = "a"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-gitlab-sidekiq"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:gitlab-sidekiq-1-example"
+    root_volume_size_gib = 30
+  }
+  gitlab-sidekiq-2 = {
+    role                 = "gitlab_sidekiq"
+    subnet_key           = "b"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-gitlab-sidekiq"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:gitlab-sidekiq-2-example"
+    root_volume_size_gib = 30
+  }
+  gitlab-gitaly-1 = {
+    role                 = "gitlab_gitaly"
+    subnet_key           = "a"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-gitlab-gitaly"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:gitlab-gitaly-1-example"
+    root_volume_size_gib = 30
+    data_volume_id       = "vol-00000000000000001"
+    private_ip           = "10.0.1.21"
+  }
+  gitlab-gitaly-2 = {
+    role                 = "gitlab_gitaly"
+    subnet_key           = "b"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-gitlab-gitaly"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:gitlab-gitaly-2-example"
+    root_volume_size_gib = 30
+    data_volume_id       = "vol-00000000000000002"
+    private_ip           = "10.0.2.22"
+  }
+  gitlab-gitaly-3 = {
+    role                 = "gitlab_gitaly"
+    subnet_key           = "c"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-gitlab-gitaly"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:gitlab-gitaly-3-example"
+    root_volume_size_gib = 30
+    data_volume_id       = "vol-00000000000000003"
+    private_ip           = "10.0.3.23"
+  }
+  gitlab-praefect-1 = {
+    role                 = "gitlab_praefect"
+    subnet_key           = "a"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-gitlab-praefect"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:gitlab-praefect-1-example"
+    root_volume_size_gib = 30
+    target_groups = {
+      service = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/praefect-grpc/0000000000000000"
+    }
+  }
+  gitlab-praefect-2 = {
+    role                 = "gitlab_praefect"
+    subnet_key           = "b"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-gitlab-praefect"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:gitlab-praefect-2-example"
+    root_volume_size_gib = 30
+    target_groups = {
+      service = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/praefect-grpc/0000000000000000"
+    }
+  }
+  gitlab-praefect-3 = {
+    role                 = "gitlab_praefect"
+    subnet_key           = "c"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-gitlab-praefect"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:gitlab-praefect-3-example"
+    root_volume_size_gib = 30
+    target_groups = {
+      service = "arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/praefect-grpc/0000000000000000"
+    }
+  }
+  gitlab-runner-1 = {
+    role                 = "gitlab_runner"
+    subnet_key           = "a"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-gitlab-runner"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:gitlab-runner-1-example"
+    root_volume_size_gib = 30
+  }
+  gitlab-runner-2 = {
+    role                 = "gitlab_runner"
+    subnet_key           = "b"
+    ami_id               = "ami-0123456789abcdef0"
+    instance_type        = "m7i.large"
+    instance_profile     = "production-gitlab-runner"
+    security_group_ids   = ["sg-0123456789abcdef0"]
+    config_secret_arn    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:gitlab-runner-2-example"
+    root_volume_size_gib = 30
+  }
+}

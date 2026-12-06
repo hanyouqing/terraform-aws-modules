@@ -25,7 +25,7 @@ Coverage goal (names/topics only): the public [terraform-aws-modules](https://gi
 
 | Module | Description |
 |--------|-------------|
-| **[ec2](./ec2/)** | EC2 (+ optional JumpServer/GitLab/Netbird, ASG/ALB); least-privilege IAM |
+| **[ec2](./ec2/)** | EC2, ASG/ALB, and [private production workloads](./ec2/production/) |
 | **[autoscaling](./autoscaling/)** | Auto Scaling groups + launch templates |
 | **[eks](./eks/)** | EKS cluster + managed node group (private API preferred) |
 | **[eks-pod-identity](./eks-pod-identity/)** | EKS Pod Identity associations + IAM roles |
