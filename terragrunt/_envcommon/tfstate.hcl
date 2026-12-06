@@ -20,6 +20,7 @@ inputs = {
   region      = local.region
 
   enable_dynamodb_lock       = local.state_lock_table != ""
+  bucket_name                = local.account_vars.locals.state_bucket
   dynamodb_table_name        = local.state_lock_table != "" ? local.state_lock_table : null
   enable_versioning          = true
   enable_public_access_block = true

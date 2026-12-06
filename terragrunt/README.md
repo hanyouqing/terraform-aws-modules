@@ -34,10 +34,22 @@ infra tg plan -s .
 
 ## Bootstrap
 
-1. AWS credentials / SSO profile.
-2. Apply `tfstate` once (local backend OK for bootstrap).
-3. Set `TF_BACKEND_BUCKET` / `TF_BACKEND_DYNAMODB_TABLE` or edit `account.hcl`.
-4. Apply `vpc` before `ec2` (dependency block).
+1. Sign in with the bootstrap AWS profile and set `TF_BACKEND_BUCKET` to the
+   intended S3 bucket name. Set `TF_BACKEND_DYNAMODB_TABLE` only when maintaining
+   compatibility with an existing DynamoDB lock during migration.
+2. For an account without a backend, enter the `tfstate` unit directory and
+   run `TG_BOOTSTRAP_LOCAL_STATE=true terragrunt run -- apply`. This creates the
+   bucket specified by `TF_BACKEND_BUCKET` and uses the unit's local state file.
+   Keep that file private.
+3. From the same directory and using the same Terragrunt download directory,
+   run `terragrunt run -- init -migrate-state` with the bootstrap flag unset.
+   Confirm that remote state contains the bootstrap resources before archiving
+   the local state securely. If a backend already exists, continue using the
+   existing remote state and skip the local bootstrap.
+4. Apply `vpc` before applying `ec2`. EC2 reads its network IDs from the VPC
+   dependency. Placeholder dependency outputs support offline validation and
+   speculative planning.
+
 
 ## Migration note
 

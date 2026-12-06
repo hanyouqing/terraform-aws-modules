@@ -72,7 +72,7 @@ variable "username" {
 }
 
 variable "password" {
-  description = "Master password. If null, a random password is generated and stored in Secrets Manager when manage_master_user_password is false."
+  description = "Self-managed master password. If null and RDS password management is disabled, Terraform generates a password and stores it in state."
   type        = string
   default     = null
   sensitive   = true
@@ -153,4 +153,10 @@ variable "performance_insights_enabled" {
   description = "Enable Performance Insights"
   type        = bool
   default     = false
+}
+
+variable "final_snapshot_identifier" {
+  description = "Optional final snapshot identifier. Set a fresh identifier when reusing a DB identifier with an existing final snapshot."
+  type        = string
+  default     = null
 }

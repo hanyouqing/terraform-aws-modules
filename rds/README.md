@@ -60,13 +60,14 @@ No modules.
 | <a name="input_engine"></a> [engine](#input\_engine) | Database engine | `string` | `"postgres"` | no |
 | <a name="input_engine_version"></a> [engine\_version](#input\_engine\_version) | Engine version | `string` | `null` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name (dev, test, stg, prod) | `string` | n/a | yes |
+| <a name="input_final_snapshot_identifier"></a> [final\_snapshot\_identifier](#input\_final\_snapshot\_identifier) | Optional final snapshot identifier. Set a fresh identifier when reusing a DB identifier with an existing final snapshot. | `string` | `null` | no |
 | <a name="input_identifier"></a> [identifier](#input\_identifier) | RDS instance identifier | `string` | n/a | yes |
 | <a name="input_instance_class"></a> [instance\_class](#input\_instance\_class) | Instance class | `string` | `"db.t4g.micro"` | no |
 | <a name="input_kms_key_id"></a> [kms\_key\_id](#input\_kms\_key\_id) | KMS key ARN for storage encryption | `string` | `null` | no |
 | <a name="input_manage_master_user_password"></a> [manage\_master\_user\_password](#input\_manage\_master\_user\_password) | Use RDS managed master password in Secrets Manager (recommended) | `bool` | `true` | no |
 | <a name="input_max_allocated_storage"></a> [max\_allocated\_storage](#input\_max\_allocated\_storage) | Max allocated storage for autoscaling (0 to disable) | `number` | `100` | no |
 | <a name="input_multi_az"></a> [multi\_az](#input\_multi\_az) | Enable Multi-AZ | `bool` | `false` | no |
-| <a name="input_password"></a> [password](#input\_password) | Master password. If null, a random password is generated and stored in Secrets Manager when manage\_master\_user\_password is false. | `string` | `null` | no |
+| <a name="input_password"></a> [password](#input\_password) | Self-managed master password. If null and RDS password management is disabled, Terraform generates a password and stores it in state. | `string` | `null` | no |
 | <a name="input_performance_insights_enabled"></a> [performance\_insights\_enabled](#input\_performance\_insights\_enabled) | Enable Performance Insights | `bool` | `false` | no |
 | <a name="input_port"></a> [port](#input\_port) | Database port (null = engine default) | `number` | `null` | no |
 | <a name="input_project"></a> [project](#input\_project) | Project name used in default tags | `string` | n/a | yes |

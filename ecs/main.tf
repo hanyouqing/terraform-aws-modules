@@ -9,6 +9,13 @@ resource "aws_ecs_cluster" "this" {
   configuration {
     execute_command_configuration {
       logging = var.execute_command_logging
+
+      dynamic "log_configuration" {
+        for_each = var.execute_command_logging == "OVERRIDE" ? [1] : []
+        content {
+          cloud_watch_log_group_name = var.execute_command_log_group_name
+        }
+      }
     }
   }
 

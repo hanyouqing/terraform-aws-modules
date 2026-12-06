@@ -84,6 +84,11 @@ resource "aws_eks_cluster" "this" {
 
   lifecycle {
     precondition {
+      condition     = var.endpoint_private_access || var.endpoint_public_access
+      error_message = "Enable at least one EKS API endpoint access mode."
+    }
+
+    precondition {
       condition     = !var.endpoint_public_access || length(var.public_access_cidrs) > 0
       error_message = "public_access_cidrs must be set when endpoint_public_access is true."
     }

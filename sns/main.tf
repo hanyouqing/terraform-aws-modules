@@ -15,7 +15,7 @@ resource "aws_sns_topic_subscription" "this" {
     for item in flatten([
       for topic_key, topic in var.topics : [
         for idx, sub in topic.subscriptions : {
-          key       = "${topic_key}-${idx}"
+          key       = sub.key == null ? "${topic_key}-${idx}" : jsonencode([topic_key, sub.key])
           topic_key = topic_key
           protocol  = sub.protocol
           endpoint  = sub.endpoint

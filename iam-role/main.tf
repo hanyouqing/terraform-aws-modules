@@ -14,13 +14,19 @@ resource "aws_iam_role" "this" {
 resource "aws_iam_role_policy_attachment" "managed" {
   for_each = {
     for item in flatten([
-      for role_key, role in var.roles : [
+      for role_key, role in var.roles : concat([
         for idx, arn in role.managed_policy_arns : {
           key        = "${role_key}-${idx}"
           role_key   = role_key
           policy_arn = arn
         }
-      ]
+        ], [
+        for key, arn in role.keyed_managed_policy_arns : {
+          key        = jsonencode([role_key, key])
+          role_key   = role_key
+          policy_arn = arn
+        }
+      ])
     ]) : item.key => item
   }
 

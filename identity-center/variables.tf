@@ -71,4 +71,9 @@ variable "assignments" {
     ])
     error_message = "Each assignment must reference existing group and permission set keys and a 12-digit AWS account ID."
   }
+
+  validation {
+    condition     = length(distinct([for binding in values(var.assignments) : jsonencode([binding.group_key, binding.permission_set_key, binding.account_id])])) == length(var.assignments)
+    error_message = "Each group, permission set and account combination may be assigned only once."
+  }
 }

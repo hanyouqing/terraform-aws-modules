@@ -105,10 +105,12 @@ validate-modules: ## Validate all modules
 
 validate-examples: ## Validate all examples
 	@echo "$(BLUE)Validating examples...$(NC)"
-	@for example in $(EXAMPLES); do \
+	@failed=0; \
+	for example in $(EXAMPLES); do \
 		echo "$(YELLOW)Validating $$example...$(NC)"; \
-		(cd $$example && terraform init -upgrade -backend=false > /dev/null 2>&1 && terraform validate) || echo "$(YELLOW)⚠ Skipping $$example (may require backend configuration)$(NC)"; \
-	done
+		(cd "$$example" && terraform init -upgrade -backend=false -input=false && terraform validate) || failed=1; \
+	done; \
+	if [ $$failed -ne 0 ]; then exit 1; fi
 	@echo "$(GREEN)✓ Examples validation complete$(NC)"
 
 validate-module: ## Validate a specific module (usage: make validate-module MODULE=vpc)

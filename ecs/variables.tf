@@ -71,3 +71,14 @@ variable "execute_command_logging" {
     error_message = "execute_command_logging must be NONE, DEFAULT, or OVERRIDE."
   }
 }
+
+variable "execute_command_log_group_name" {
+  description = "Existing CloudWatch log group for ECS Exec when execute_command_logging is OVERRIDE."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.execute_command_logging != "OVERRIDE" || try(trimspace(var.execute_command_log_group_name) != "", false)
+    error_message = "Set execute_command_log_group_name when ECS Exec logging is OVERRIDE."
+  }
+}

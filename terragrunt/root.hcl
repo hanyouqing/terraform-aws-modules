@@ -17,6 +17,7 @@ locals {
   state_lock_table = try(local.account_vars.locals.state_lock_table, "")
   state_region     = try(local.account_vars.locals.state_region, local.region)
   state_key        = "${path_relative_to_include()}/terraform.tfstate"
+  bootstrap_local  = basename(get_terragrunt_dir()) == "tfstate" && get_env("TG_BOOTSTRAP_LOCAL_STATE", "false") == "true"
   state_role_arn   = try(local.account_vars.locals.state_role_arns[local.state_key], "")
   state_kms_arn    = try(local.account_vars.locals.state_kms_arn, "")
 
@@ -27,11 +28,11 @@ locals {
 }
 
 remote_state {
-  backend = "s3"
+  backend = local.bootstrap_local ? "local" : "s3"
 
   disable_dependency_optimization = true
 
-  config = merge({
+  config = local.bootstrap_local ? { path = "${get_terragrunt_dir()}/terraform.tfstate" } : merge({
     bucket       = local.state_bucket
     key          = local.state_key
     region       = local.state_region

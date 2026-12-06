@@ -61,6 +61,11 @@ resource "aws_instance" "main" {
   user_data_replace_on_change = each.value.user_data_replace_on_change
 
   lifecycle {
+    precondition {
+      condition     = local.ami_id != null
+      error_message = "Supply ami_id or a supported AMI lookup. For RHEL, supply ami_id or both a custom AMI owner and name filter."
+    }
+
     ignore_changes = [
       ami,
       user_data,

@@ -12,7 +12,7 @@ include "envcommon" {
 dependency "vpc" {
   config_path = "../vpc"
 
-  mock_outputs_allowed_terraform_commands = ["validate", "plan", "init"]
+  mock_outputs_allowed_terraform_commands = ["validate", "plan"]
   mock_outputs = {
     vpc_id             = "vpc-mock"
     public_subnet_ids  = ["subnet-mock-a", "subnet-mock-b"]
@@ -20,4 +20,8 @@ dependency "vpc" {
   }
 }
 
-inputs = {}
+inputs = {
+  vpc_id             = dependency.vpc.outputs.vpc_id
+  public_subnet_ids  = dependency.vpc.outputs.public_subnet_ids
+  private_subnet_ids = dependency.vpc.outputs.private_subnet_ids
+}

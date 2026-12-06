@@ -24,17 +24,6 @@ data "aws_ssm_parameter" "amazon_linux_2023_ami" {
   name  = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.1-x86_64"
 }
 
-# RHEL AMI lookups
-data "aws_ssm_parameter" "rhel_9_ami" {
-  count = var.ami_id == null && var.os_type == "rhel" && var.os_version == "9" ? 1 : 0
-  name  = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.1-x86_64" # Note: RHEL requires Red Hat account, using placeholder
-}
-
-data "aws_ssm_parameter" "rhel_8_ami" {
-  count = var.ami_id == null && var.os_type == "rhel" && var.os_version == "8" ? 1 : 0
-  name  = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.1-x86_64" # Note: RHEL requires Red Hat account, using placeholder
-}
-
 # Debian AMI lookups
 data "aws_ssm_parameter" "debian_12_ami" {
   count = var.ami_id == null && var.os_type == "debian" && var.os_version == "12" ? 1 : 0
@@ -51,7 +40,7 @@ data "aws_ami" "custom" {
   count = var.ami_id == null && var.ami_name_filter != null && (
     !(var.os_type == "ubuntu" && (var.ubuntu_version == "24.04" || var.os_version == "24.04")) &&
     !(var.os_type == "amazon-linux" && var.os_version == "2023") &&
-    !(var.os_type == "rhel" && (var.os_version == "8" || var.os_version == "9")) &&
+    (var.os_type != "rhel" || (var.ami_owner != "099720109477" && var.ami_name_filter != "ubuntu/images/hvm-ssd/ubuntu-noble-24.04-amd64-server-*")) &&
     !(var.os_type == "debian" && (var.os_version == "11" || var.os_version == "12"))
   ) ? 1 : 0
 

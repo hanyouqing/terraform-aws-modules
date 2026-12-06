@@ -65,14 +65,29 @@ gen_random(){
     echo -n "${out:0:$len}"
 }
 log "Generating secrets if needed"
+if [ -n "${BOOTSTRAP_SECRET_ARN:-}" ]; then
+    command -v aws >/dev/null && command -v jq >/dev/null || error_exit "AWS CLI and jq are required in the bootstrap AMI"
+    secret_region=$(cut -d: -f4 <<< "${BOOTSTRAP_SECRET_ARN}")
+    bootstrap_payload=$(aws secretsmanager get-secret-value --region "$secret_region" --secret-id "$BOOTSTRAP_SECRET_ARN" --query SecretString --output text --no-cli-pager 2>/dev/null) \
+        || error_exit "Cannot read the bootstrap secret using the instance profile"
+    JUMPSERVER_DB_PASSWORD=$(jq -er '.db_password | select(type == "string" and length > 0)' <<< "$bootstrap_payload" 2>/dev/null) \
+        || error_exit "Invalid or missing db_password in the bootstrap secret"
+    JUMPSERVER_REDIS_PASSWORD=$(jq -er '.redis_password // "" | strings' <<< "$bootstrap_payload" 2>/dev/null) \
+        || error_exit "Invalid or missing redis_password in the bootstrap secret"
+    JUMPSERVER_SECRET_KEY=$(jq -er '.secret_key // "" | strings' <<< "$bootstrap_payload" 2>/dev/null) \
+        || error_exit "Invalid or missing secret_key in the bootstrap secret"
+    JUMPSERVER_BOOTSTRAP_TOKEN=$(jq -er '.bootstrap_token // "" | strings' <<< "$bootstrap_payload" 2>/dev/null) \
+        || error_exit "Invalid or missing bootstrap_token in the bootstrap secret"
+    unset bootstrap_payload
+fi
 [ -z "${JUMPSERVER_SECRET_KEY:-}" ] && {
     JUMPSERVER_SECRET_KEY=$(gen_random 50)
-    echo "${JUMPSERVER_SECRET_KEY}" > /root/.jumpserver-secret-key
+    (umask 077; printf '%s\n' "$JUMPSERVER_SECRET_KEY" > /root/.jumpserver-secret-key)
     chmod 600 /root/.jumpserver-secret-key
 }
 [ -z "${JUMPSERVER_BOOTSTRAP_TOKEN:-}" ] && {
     JUMPSERVER_BOOTSTRAP_TOKEN=$(gen_random 24)
-    echo "${JUMPSERVER_BOOTSTRAP_TOKEN}" > /root/.jumpserver-bootstrap-token
+    (umask 077; printf '%s\n' "$JUMPSERVER_BOOTSTRAP_TOKEN" > /root/.jumpserver-bootstrap-token)
     chmod 600 /root/.jumpserver-bootstrap-token
 }
 [ -z "${JUMPSERVER_DB_PASSWORD:-}" ] && error_exit "JUMPSERVER_DB_PASSWORD is required"
@@ -186,7 +201,7 @@ INSTALLER_DIR_REL=$(find . -maxdepth 1 -type d -name "jumpserver-installer-*" | 
 INSTALLER_DIR="$(cd "${INSTALLER_DIR_REL}" && pwd)"
 cd "${INSTALLER_DIR}" || error_exit "Failed to change to installer directory"
 log "Creating configuration file"
-cat > config.txt <<EOF
+(umask 077; cat > config.txt) <<EOF
 Version=${JUMPSERVER_VERSION}
 SECRET_KEY=${JUMPSERVER_SECRET_KEY}
 BOOTSTRAP_TOKEN=${JUMPSERVER_BOOTSTRAP_TOKEN}

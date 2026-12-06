@@ -71,6 +71,11 @@ variable "public_subnets" {
     ])
     error_message = "All public_subnets must be valid CIDR blocks."
   }
+
+  validation {
+    condition     = var.enable_auto_cidr || length(var.public_subnets) == length(var.availability_zones)
+    error_message = "public_subnets must be one subnet per availability zone when auto CIDR is disabled."
+  }
 }
 
 variable "private_subnets" {
@@ -84,6 +89,11 @@ variable "private_subnets" {
     ])
     error_message = "All private_subnets must be valid CIDR blocks."
   }
+
+  validation {
+    condition     = var.enable_auto_cidr || length(var.private_subnets) == length(var.availability_zones)
+    error_message = "private_subnets must be one subnet per availability zone when auto CIDR is disabled."
+  }
 }
 
 variable "database_subnets" {
@@ -96,6 +106,11 @@ variable "database_subnets" {
       for subnet in var.database_subnets : can(cidrhost(subnet, 0))
     ])
     error_message = "All database_subnets must be valid CIDR blocks."
+  }
+
+  validation {
+    condition     = var.enable_auto_cidr || length(var.database_subnets) == length(var.availability_zones) || length(var.database_subnets) == 0
+    error_message = "database_subnets must be empty or one subnet per availability zone when auto CIDR is disabled."
   }
 }
 
