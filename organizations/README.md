@@ -43,6 +43,10 @@ infra tf state -s . -- mv 'module.organizations.aws_organizations_policy_attachm
 
 移出前由组织管理员与账号所有者审批账号 ID、独立付款和登录能力、服务与 Control Tower 依赖、日志归属和回滚计划。审批后由单独的维护角色执行 AWS Organizations 移出操作。使用备份 state，在同一维护窗口同步移除对应 Terraform 配置与 state 绑定并复核无创建或删除。可先通过调用方 `removed`（`destroy = false`，适用于整条资源地址）或受控 `infra tf state -s . -- rm` 解管指定实例。删除整段 module 配置会绕过模块内生命周期保护，因此日常 AWS 角色的拒绝权限必不可少。账号关闭独立于移出审批。
 
+## SCP 发布顺序
+
+先将新 SCP 附加到非生产试点 OU，验证部署、审计和应急角色所需操作，再逐步扩展。组织根的策略会继承到下级成员账号。根级变更需要单独审查生效范围和回滚路径，并保留管理账号的应急访问能力。[AWS SCP 指南](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html)
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 

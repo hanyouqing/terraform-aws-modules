@@ -56,6 +56,7 @@ No modules.
 | <a name="input_enable_container_insights"></a> [enable\_container\_insights](#input\_enable\_container\_insights) | Enable CloudWatch Container Insights | `bool` | `true` | no |
 | <a name="input_enable_fargate_capacity_providers"></a> [enable\_fargate\_capacity\_providers](#input\_enable\_fargate\_capacity\_providers) | Associate FARGATE and FARGATE\_SPOT capacity providers | `bool` | `true` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name (dev, test, stg, prod) | `string` | n/a | yes |
+| <a name="input_execute_command_log_group_name"></a> [execute\_command\_log\_group\_name](#input\_execute\_command\_log\_group\_name) | Existing CloudWatch log group for ECS Exec when execute\_command\_logging is OVERRIDE. | `string` | `null` | no |
 | <a name="input_execute_command_logging"></a> [execute\_command\_logging](#input\_execute\_command\_logging) | ECS Exec logging configuration mode: NONE, DEFAULT, or OVERRIDE | `string` | `"DEFAULT"` | no |
 | <a name="input_log_retention_in_days"></a> [log\_retention\_in\_days](#input\_log\_retention\_in\_days) | Log retention days | `number` | `30` | no |
 | <a name="input_project"></a> [project](#input\_project) | Project name used in default tags | `string` | n/a | yes |

@@ -362,20 +362,20 @@ variable "instance_defaults" {
     subnet_id                     = optional(string, null)
     subnet_type                   = optional(string, null)
     associate_public_ip           = optional(bool, null)
-    enable_monitoring             = optional(bool, false)
+    enable_monitoring             = optional(bool)
     ebs_volume_size               = optional(number, null)
-    ebs_volume_type               = optional(string, "gp3")
-    ebs_encrypted                 = optional(bool, true)
+    ebs_volume_type               = optional(string)
+    ebs_encrypted                 = optional(bool)
     ebs_kms_key_id                = optional(string, null)
-    enable_termination_protection = optional(bool, false)
+    enable_termination_protection = optional(bool)
     metadata_options = optional(object({
       http_endpoint               = optional(string, "enabled")
       http_tokens                 = optional(string, "required")
       http_put_response_hop_limit = optional(number, 2)
       instance_metadata_tags      = optional(string, "enabled")
-    }), {})
+    }))
     user_data                   = optional(string, null)
-    user_data_replace_on_change = optional(bool, true)
+    user_data_replace_on_change = optional(bool)
     tags                        = optional(map(string), {})
   })
   default = {}
@@ -417,20 +417,20 @@ variable "instances" {
     subnet_id                     = optional(string, null)
     subnet_type                   = optional(string, null)
     associate_public_ip           = optional(bool, null)
-    enable_monitoring             = optional(bool, false)
+    enable_monitoring             = optional(bool)
     ebs_volume_size               = optional(number, null)
-    ebs_volume_type               = optional(string, "gp3")
-    ebs_encrypted                 = optional(bool, true)
+    ebs_volume_type               = optional(string)
+    ebs_encrypted                 = optional(bool)
     ebs_kms_key_id                = optional(string, null)
-    enable_termination_protection = optional(bool, false)
+    enable_termination_protection = optional(bool)
     metadata_options = optional(object({
       http_endpoint               = optional(string, "enabled")
       http_tokens                 = optional(string, "required")
       http_put_response_hop_limit = optional(number, 2)
       instance_metadata_tags      = optional(string, "enabled")
-    }), {})
+    }))
     user_data                   = optional(string, null)
-    user_data_replace_on_change = optional(bool, true)
+    user_data_replace_on_change = optional(bool)
     tags                        = optional(map(string), {})
   }))
   default = {}
@@ -644,6 +644,23 @@ variable "netbird_setup_key" {
   type        = string
   default     = null
   sensitive   = true
+}
+
+variable "bootstrap_secret_arn" {
+  description = "Secrets Manager ARN fetched by JumpServer or NetBird at boot using an existing instance profile."
+  type        = string
+  default     = null
+
+  validation {
+    condition = var.bootstrap_secret_arn == null ? true : (
+      can(regex("^arn:[a-z0-9-]+:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+$", var.bootstrap_secret_arn)) &&
+      var.enable_jump != var.netbird_enabled && !var.gitlab_enabled && !var.enable_autoscaling &&
+      var.iam_instance_profile_enabled && var.iam_instance_profile_name != null &&
+      var.jump_db_password == null && var.jump_redis_password == null &&
+      var.jump_secret_key == null && var.jump_bootstrap_token == null && var.netbird_setup_key == null
+    )
+    error_message = "bootstrap_secret_arn requires one built-in JumpServer or NetBird bootstrap, an existing enabled instance profile, and no inline bootstrap credentials."
+  }
 }
 
 variable "netbird_management_url" {

@@ -40,7 +40,7 @@ resource "aws_db_instance" "this" {
   backup_retention_period   = var.backup_retention_period
   deletion_protection       = var.deletion_protection
   skip_final_snapshot       = var.skip_final_snapshot
-  final_snapshot_identifier = var.skip_final_snapshot ? null : "${var.identifier}-final"
+  final_snapshot_identifier = var.skip_final_snapshot ? null : coalesce(var.final_snapshot_identifier, "${var.identifier}-final")
   apply_immediately         = var.apply_immediately
 
   performance_insights_enabled = var.performance_insights_enabled

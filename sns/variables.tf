@@ -28,6 +28,7 @@ variable "topics" {
     fifo_topic                  = optional(bool, false)
     content_based_deduplication = optional(bool, false)
     subscriptions = optional(list(object({
+      key      = optional(string)
       protocol = string
       endpoint = string
     })), [])

@@ -20,6 +20,36 @@ Manages AWS Secrets Manager secrets. **Do not commit secret values.** Inject `se
 
 Apache License 2.0 — see root [LICENSE](../LICENSE) and [NOTICE](../NOTICE). Independent original module (not a verbatim copy of third-party module source).
 
+### Write-only secret values
+
+Set `secret_value_version = 1` on the secret metadata and pass the matching
+value through the module's ephemeral `secret_values` map. In the root module,
+declare the source variable sensitive and ephemeral, and inject it through
+your secret store at plan and apply. Keep names and version counters in regular
+configuration and increment the counter for rotation. For example:
+
+```hcl
+variable "secret_values" {
+  type      = map(string)
+  sensitive = true
+  ephemeral = true
+}
+
+module "secrets" {
+  source        = "./secrets-manager"
+  project       = "example"
+  environment   = "dev"
+  secrets       = { app = { secret_value_version = 1 } }
+  secret_values = var.secret_values
+}
+```
+
+For legacy `secret_string` or `secret_key_value`, move to the write-only input
+with a fresh value. Review the rotation plan and update consumers in sequence.
+Old plans and state versions can still contain the old secret. Rotate it and
+handle stored copies under your state retention policy. For out-of-band value
+management, declare only the metadata.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -51,7 +81,8 @@ No modules.
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name (dev, test, stg, prod) | `string` | n/a | yes |
 | <a name="input_project"></a> [project](#input\_project) | Project name used in default tags | `string` | n/a | yes |
-| <a name="input_secrets"></a> [secrets](#input\_secrets) | Map of Secrets Manager secrets. Prefer generating values outside Terraform when possible. | <pre>map(object({<br/>    name                    = optional(string, null)<br/>    description             = optional(string, "")<br/>    kms_key_id              = optional(string, null)<br/>    recovery_window_in_days = optional(number, 30)<br/>    secret_string           = optional(string, null)<br/>    secret_key_value        = optional(map(string), null)<br/>    tags                    = optional(map(string), {})<br/>  }))</pre> | `{}` | no |
+| <a name="input_secret_values"></a> [secret\_values](#input\_secret\_values) | Write-only payloads by secret key. Set via a secure ephemeral input and increment secret\_value\_version for rotation. | `map(string)` | `{}` | no |
+| <a name="input_secrets"></a> [secrets](#input\_secrets) | Map of Secrets Manager secrets. Prefer generating values outside Terraform when possible. | <pre>map(object({<br/>    name                    = optional(string, null)<br/>    description             = optional(string, "")<br/>    kms_key_id              = optional(string, null)<br/>    recovery_window_in_days = optional(number, 30)<br/>    secret_value_version    = optional(number, null)<br/>    secret_string           = optional(string, null)<br/>    secret_key_value        = optional(map(string), null)<br/>    tags                    = optional(map(string), {})<br/>  }))</pre> | `{}` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | Additional tags merged into all resources | `map(string)` | `{}` | no |
 
 ## Outputs

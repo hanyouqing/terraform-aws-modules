@@ -396,8 +396,8 @@ output "jump_password_reset" {
 output "zzz_sensitive_access_info" {
   description = "🔐 SENSITIVE: Access information for sensitive data (passwords, tokens, keys, etc.)"
   sensitive   = true
-  value = join("\n", compact([
-    var.enable_jump ? join("\n", [
+  value = var.bootstrap_secret_arn != null ? "Bootstrap credentials are read from Secrets Manager by the instance profile." : join("\n", compact([
+    var.enable_jump && var.bootstrap_secret_arn == null ? join("\n", [
       "⚠️  JumpServer Sensitive Information:",
       "=====================================",
       "",
@@ -427,7 +427,7 @@ output "zzz_sensitive_access_info" {
       "   infra tf output -s . -- -raw jump_redis_password",
       "",
     ]) : null,
-    var.netbird_enabled ? join("\n", [
+    var.netbird_enabled && var.bootstrap_secret_arn == null ? join("\n", [
       var.enable_jump ? "" : null,
       "⚠️  NetBird Sensitive Information:",
       "===================================",
@@ -459,7 +459,7 @@ output "zzz_sensitive_access_info" {
 output "zzz_sensitive_reminder" {
   description = "⚠️  REMINDER: How to access sensitive information (passwords, tokens, etc.)"
   sensitive   = false
-  value = var.enable_jump || var.netbird_enabled ? join("\n", compact([
+  value = var.enable_jump || var.netbird_enabled && var.bootstrap_secret_arn == null ? join("\n", compact([
     "⚠️  Sensitive Information Access:",
     "=================================",
     "",
@@ -470,13 +470,13 @@ output "zzz_sensitive_reminder" {
     "   Use 'infra tf output -s . -- -raw zzz_sensitive_access_info' to view the content.",
     "",
     "📝 Individual sensitive outputs:",
-    var.enable_jump ? join("\n", [
+    var.enable_jump && var.bootstrap_secret_arn == null ? join("\n", [
       "   - Database Password: infra tf output -s . -- -raw jump_db_password",
       "   - Redis Password: infra tf output -s . -- -raw jump_redis_password",
       "   - Secret Key: infra tf output -s . -- -raw jump_secret_key",
       "   - Bootstrap Token: infra tf output -s . -- -raw jump_bootstrap_token",
     ]) : null,
-    var.netbird_enabled ? "   - NetBird Setup Key: infra tf output -s . -- -raw netbird_setup_key" : null,
+    var.netbird_enabled && var.bootstrap_secret_arn == null ? "   - NetBird Setup Key: infra tf output -s . -- -raw netbird_setup_key" : null,
   ])) : "No sensitive information configured"
 }
 

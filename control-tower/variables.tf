@@ -45,6 +45,11 @@ variable "ou_baselines" {
     parameters   = optional(map(string), {})
   }))
   default = {}
+
+  validation {
+    condition     = length(distinct([for baseline in values(var.ou_baselines) : jsonencode([baseline.ou_arn, baseline.baseline_arn])])) == length(var.ou_baselines)
+    error_message = "Declare each baseline and OU combination only once."
+  }
 }
 
 variable "controls" {

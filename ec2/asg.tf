@@ -6,6 +6,13 @@
 resource "aws_launch_template" "main" {
   count = var.enable_autoscaling ? 1 : 0
 
+  lifecycle {
+    precondition {
+      condition     = local.ami_id != null
+      error_message = "Supply ami_id or a supported AMI lookup. For RHEL, supply ami_id or both a custom AMI owner and name filter."
+    }
+  }
+
   name_prefix   = "${local.name}-"
   image_id      = local.ami_id
   instance_type = local.instance_defaults_merged.instance_type

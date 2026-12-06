@@ -8,6 +8,8 @@
 
 [Account Management 区域管理](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-regions.html)
 
+在启用 Taipei 前，先核对短期会话的账号 ID 与该环境的账号清单，并审查会向新区域传播的 IAM 权限和区域级审计覆盖。维护窗口内按账号逐步启用。若要退出区域，先盘点并迁移其中的工作负载，再通过单独审批走 AWS Account Management 的停用流程。
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 

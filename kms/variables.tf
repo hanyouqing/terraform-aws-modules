@@ -34,8 +34,8 @@ variable "keys" {
 
   validation {
     condition = alltrue([
-      for k, v in var.keys : v.deletion_window_in_days >= 7 && v.deletion_window_in_days <= 30
+      for k, v in var.keys : v.deletion_window_in_days >= 7 && v.deletion_window_in_days <= 30 && floor(v.deletion_window_in_days) == v.deletion_window_in_days
     ])
-    error_message = "deletion_window_in_days must be between 7 and 30."
+    error_message = "deletion_window_in_days must be a whole number between 7 and 30."
   }
 }

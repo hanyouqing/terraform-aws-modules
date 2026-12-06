@@ -100,39 +100,14 @@ locals {
 
   # AMI selection logic
   # Priority: 1) ami_id (explicit), 2) SSM Parameter Store (by os_type/os_version), 3) Custom AMI lookup
-  ami_id = var.ami_id != null ? var.ami_id : (
-    var.os_type == "ubuntu" ? (
-      var.ubuntu_version == "24.04" || var.os_version == "24.04" ? (
-        length(data.aws_ssm_parameter.ubuntu_24_04_ami) > 0 ? data.aws_ssm_parameter.ubuntu_24_04_ami[0].value : null
-        ) : (
-        # For unsupported Ubuntu versions, try custom AMI lookup if available
-        length(data.aws_ami.custom) > 0 ? data.aws_ami.custom[0].id : null
-      )
-      ) : (
-      var.os_type == "amazon-linux" && var.os_version == "2023" ? (
-        length(data.aws_ssm_parameter.amazon_linux_2023_ami) > 0 ? data.aws_ssm_parameter.amazon_linux_2023_ami[0].value : null
-        ) : (
-        var.os_type == "rhel" && var.os_version == "9" ? (
-          length(data.aws_ssm_parameter.rhel_9_ami) > 0 ? data.aws_ssm_parameter.rhel_9_ami[0].value : null
-          ) : (
-          var.os_type == "rhel" && var.os_version == "8" ? (
-            length(data.aws_ssm_parameter.rhel_8_ami) > 0 ? data.aws_ssm_parameter.rhel_8_ami[0].value : null
-            ) : (
-            var.os_type == "debian" && var.os_version == "12" ? (
-              length(data.aws_ssm_parameter.debian_12_ami) > 0 ? data.aws_ssm_parameter.debian_12_ami[0].value : null
-              ) : (
-              var.os_type == "debian" && var.os_version == "11" ? (
-                length(data.aws_ssm_parameter.debian_11_ami) > 0 ? data.aws_ssm_parameter.debian_11_ami[0].value : null
-                ) : (
-                # Fallback to custom AMI lookup for unsupported OS types/versions
-                length(data.aws_ami.custom) > 0 ? data.aws_ami.custom[0].id : null
-              )
-            )
-          )
-        )
-      )
-    )
-  )
+  ami_id = try(coalesce(
+    var.ami_id,
+    try(data.aws_ssm_parameter.ubuntu_24_04_ami[0].value, null),
+    try(data.aws_ssm_parameter.amazon_linux_2023_ami[0].value, null),
+    try(data.aws_ssm_parameter.debian_12_ami[0].value, null),
+    try(data.aws_ssm_parameter.debian_11_ami[0].value, null),
+    try(data.aws_ami.custom[0].id, null),
+  ), null)
 
   # Subnet selection logic
 
@@ -153,22 +128,29 @@ locals {
     var.enable_jump ? 60 : (var.gitlab_enabled ? 100 : 8)
   )
 
+  default_metadata_options = {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 2
+    instance_metadata_tags      = "enabled"
+  }
+
   instance_defaults_merged = {
-    instance_type                 = try(var.instance_defaults.instance_type, var.instance_type, local.default_instance_type)
-    key_name                      = try(var.instance_defaults.key_name, var.key_name, null)
+    instance_type                 = coalesce(var.instance_defaults.instance_type, var.instance_type, local.default_instance_type)
+    key_name                      = try(coalesce(var.instance_defaults.key_name, var.key_name), null)
     hostname_prefix               = var.instance_defaults.hostname_prefix != null ? var.instance_defaults.hostname_prefix : (var.name_prefix != null ? var.name_prefix : "ec2")
-    subnet_id                     = try(var.instance_defaults.subnet_id, null)
-    subnet_type                   = try(var.instance_defaults.subnet_type, var.subnet_type, "public")
-    associate_public_ip           = try(var.instance_defaults.associate_public_ip, var.subnet_type == "public", null)
-    enable_monitoring             = try(var.instance_defaults.enable_monitoring, var.enable_monitoring, false)
-    ebs_volume_size               = try(var.instance_defaults.ebs_volume_size, var.ebs_volume_size, local.default_ebs_volume_size)
-    ebs_volume_type               = try(var.instance_defaults.ebs_volume_type, var.ebs_volume_type, "gp3")
-    ebs_encrypted                 = try(var.instance_defaults.ebs_encrypted, var.ebs_encrypted, true)
-    ebs_kms_key_id                = try(var.instance_defaults.ebs_kms_key_id, var.ebs_kms_key_id, null)
-    enable_termination_protection = try(var.instance_defaults.enable_termination_protection, var.enable_termination_protection, false)
-    metadata_options              = try(var.instance_defaults.metadata_options, var.metadata_options, {})
-    user_data                     = try(var.instance_defaults.user_data, null)
-    user_data_replace_on_change   = try(var.instance_defaults.user_data_replace_on_change, true)
+    subnet_id                     = var.instance_defaults.subnet_id
+    subnet_type                   = coalesce(var.instance_defaults.subnet_type, var.subnet_type, "public")
+    associate_public_ip           = var.instance_defaults.associate_public_ip
+    enable_monitoring             = coalesce(var.instance_defaults.enable_monitoring, var.enable_monitoring, false)
+    ebs_volume_size               = coalesce(var.instance_defaults.ebs_volume_size, var.ebs_volume_size, local.default_ebs_volume_size)
+    ebs_volume_type               = coalesce(var.instance_defaults.ebs_volume_type, var.ebs_volume_type, "gp3")
+    ebs_encrypted                 = coalesce(var.instance_defaults.ebs_encrypted, var.ebs_encrypted, true)
+    ebs_kms_key_id                = try(coalesce(var.instance_defaults.ebs_kms_key_id, var.ebs_kms_key_id), null)
+    enable_termination_protection = coalesce(var.instance_defaults.enable_termination_protection, var.enable_termination_protection, false)
+    metadata_options              = coalesce(var.instance_defaults.metadata_options, var.metadata_options, local.default_metadata_options)
+    user_data                     = var.instance_defaults.user_data
+    user_data_replace_on_change   = coalesce(var.instance_defaults.user_data_replace_on_change, true)
     tags                          = try(var.instance_defaults.tags, {})
   }
 
@@ -182,70 +164,35 @@ locals {
     )
   } : {}
 
-  instances_from_count = var.instance_count > 0 ? {
-    for i, hostname in local.hostname_map : hostname => {
-      instance_type                 = local.instance_defaults_merged.instance_type
-      key_name                      = local.instance_defaults_merged.key_name != null ? local.instance_defaults_merged.key_name : local.default_key_name
-      hostname                      = hostname
-      subnet_id                     = local.instance_defaults_merged.subnet_id
-      subnet_type                   = local.instance_defaults_merged.subnet_type
-      associate_public_ip           = local.instance_defaults_merged.associate_public_ip
-      enable_monitoring             = local.instance_defaults_merged.enable_monitoring
-      ebs_volume_size               = local.instance_defaults_merged.ebs_volume_size
-      ebs_volume_type               = local.instance_defaults_merged.ebs_volume_type
-      ebs_encrypted                 = local.instance_defaults_merged.ebs_encrypted
-      ebs_kms_key_id                = local.instance_defaults_merged.ebs_kms_key_id
-      enable_termination_protection = local.instance_defaults_merged.enable_termination_protection
-      metadata_options              = local.instance_defaults_merged.metadata_options
-      user_data                     = local.instance_defaults_merged.user_data
-      user_data_replace_on_change   = local.instance_defaults_merged.user_data_replace_on_change
-      tags                          = local.instance_defaults_merged.tags
-    }
-  } : {}
-
+  # Ignore unset overrides while preserving false, zero and empty values.
   instances_with_overrides = {
-    for hostname, instance in local.instances_from_count : hostname => {
-      instance_type                 = try(var.instance_overrides[hostname].instance_type, instance.instance_type)
-      key_name                      = try(var.instance_overrides[hostname].key_name, instance.key_name)
-      hostname                      = instance.hostname
-      subnet_id                     = try(var.instance_overrides[hostname].subnet_id, instance.subnet_id)
-      subnet_type                   = try(var.instance_overrides[hostname].subnet_type, instance.subnet_type)
-      associate_public_ip           = try(var.instance_overrides[hostname].associate_public_ip, instance.associate_public_ip)
-      enable_monitoring             = try(var.instance_overrides[hostname].enable_monitoring, instance.enable_monitoring)
-      ebs_volume_size               = try(var.instance_overrides[hostname].ebs_volume_size, instance.ebs_volume_size)
-      ebs_volume_type               = try(var.instance_overrides[hostname].ebs_volume_type, instance.ebs_volume_type)
-      ebs_encrypted                 = try(var.instance_overrides[hostname].ebs_encrypted, instance.ebs_encrypted)
-      ebs_kms_key_id                = try(var.instance_overrides[hostname].ebs_kms_key_id, instance.ebs_kms_key_id)
-      enable_termination_protection = try(var.instance_overrides[hostname].enable_termination_protection, instance.enable_termination_protection)
-      metadata_options              = try(var.instance_overrides[hostname].metadata_options, instance.metadata_options)
-      user_data                     = try(var.instance_overrides[hostname].user_data, instance.user_data)
-      user_data_replace_on_change   = try(var.instance_overrides[hostname].user_data_replace_on_change, instance.user_data_replace_on_change)
-      tags                          = merge(instance.tags, try(var.instance_overrides[hostname].tags, {}))
-    }
+    for hostname in values(local.hostname_map) : hostname => merge(
+      local.instance_defaults_merged,
+      {
+        key_name = local.instance_defaults_merged.key_name != null ? local.instance_defaults_merged.key_name : local.default_key_name
+        hostname = hostname
+      },
+      { for key, value in try(var.instance_overrides[hostname], {}) : key => value if value != null && key != "tags" },
+      { tags = merge(local.instance_defaults_merged.tags, try(var.instance_overrides[hostname].tags, {})) },
+    )
   }
 
-  instances_from_var = length(var.instances) > 0 ? {
-    for k, v in var.instances : (
-      v.hostname != null ? v.hostname : "${local.instance_defaults_merged.hostname_prefix}-${var.environment}-${k}"
-      ) => {
-      instance_type                 = try(v.instance_type, local.instance_defaults_merged.instance_type)
-      key_name                      = try(v.key_name, local.instance_defaults_merged.key_name)
-      hostname                      = v.hostname != null ? v.hostname : "${local.instance_defaults_merged.hostname_prefix}-${var.environment}-${k}"
-      subnet_id                     = try(v.subnet_id, null)
-      subnet_type                   = try(v.subnet_type, local.instance_defaults_merged.subnet_type)
-      associate_public_ip           = try(v.associate_public_ip, local.instance_defaults_merged.associate_public_ip)
-      enable_monitoring             = try(v.enable_monitoring, local.instance_defaults_merged.enable_monitoring)
-      ebs_volume_size               = try(v.ebs_volume_size, local.instance_defaults_merged.ebs_volume_size)
-      ebs_volume_type               = try(v.ebs_volume_type, local.instance_defaults_merged.ebs_volume_type)
-      ebs_encrypted                 = try(v.ebs_encrypted, local.instance_defaults_merged.ebs_encrypted)
-      ebs_kms_key_id                = try(v.ebs_kms_key_id, local.instance_defaults_merged.ebs_kms_key_id)
-      enable_termination_protection = try(v.enable_termination_protection, local.instance_defaults_merged.enable_termination_protection)
-      metadata_options              = try(v.metadata_options, local.instance_defaults_merged.metadata_options)
-      user_data                     = try(v.user_data, local.instance_defaults_merged.user_data)
-      user_data_replace_on_change   = try(v.user_data_replace_on_change, local.instance_defaults_merged.user_data_replace_on_change)
-      tags                          = merge(local.instance_defaults_merged.tags, try(v.tags, {}))
-    }
-  } : {}
+  instance_hostnames = {
+    for key, instance in var.instances : key => (
+      instance.hostname != null ? instance.hostname : "${local.instance_defaults_merged.hostname_prefix}-${var.environment}-${key}"
+    )
+  }
+
+  instances_from_var = {
+    for key, instance in var.instances : local.instance_hostnames[key] => merge(
+      local.instance_defaults_merged,
+      { for attribute, value in instance : attribute => value if value != null && attribute != "tags" },
+      {
+        hostname = local.instance_hostnames[key]
+        tags     = merge(local.instance_defaults_merged.tags, instance.tags)
+      },
+    )
+  }
 
   legacy_hostname = var.hostname != null ? var.hostname : "${local.instance_defaults_merged.hostname_prefix}-${var.environment}"
 
@@ -263,7 +210,7 @@ locals {
       ebs_encrypted                 = var.ebs_encrypted
       ebs_kms_key_id                = var.ebs_kms_key_id
       enable_termination_protection = var.enable_termination_protection
-      metadata_options              = var.metadata_options
+      metadata_options              = coalesce(var.metadata_options, local.default_metadata_options)
       user_data                     = local.userdata_base
       user_data_replace_on_change   = true
       tags                          = {}
@@ -336,17 +283,18 @@ locals {
             "export PROJECT=\"${var.project}\"",
             "export APP=\"${var.name_prefix}\"",
             "export ENVIRONMENT=\"${var.environment}\"",
+            var.bootstrap_secret_arn != null ? "export BOOTSTRAP_SECRET_ARN='${var.bootstrap_secret_arn}'" : null,
             "export JUMPSERVER_VERSION=\"${var.jump_version}\"",
             var.jump_secret_key != null ? "export JUMPSERVER_SECRET_KEY=\"${var.jump_secret_key}\"" : null,
             var.jump_bootstrap_token != null ? "export JUMPSERVER_BOOTSTRAP_TOKEN=\"${var.jump_bootstrap_token}\"" : null,
             "export JUMPSERVER_DB_HOST=\"${var.jump_db_host}\"",
             "export JUMPSERVER_DB_PORT=\"${var.jump_db_port}\"",
             "export JUMPSERVER_DB_USER=\"${var.jump_db_user}\"",
-            var.jump_db_password != null ? "export JUMPSERVER_DB_PASSWORD=\"${var.jump_db_password}\"" : (var.enable_jump && length(random_password.jump_db) > 0 ? "export JUMPSERVER_DB_PASSWORD=\"${random_password.jump_db[0].result}\"" : "export JUMPSERVER_DB_PASSWORD=\"\""),
+            var.bootstrap_secret_arn != null ? null : var.jump_db_password != null ? "export JUMPSERVER_DB_PASSWORD=\"${var.jump_db_password}\"" : (var.enable_jump && length(random_password.jump_db) > 0 ? "export JUMPSERVER_DB_PASSWORD=\"${random_password.jump_db[0].result}\"" : "export JUMPSERVER_DB_PASSWORD=\"\""),
             "export JUMPSERVER_DB_NAME=\"${var.jump_db_name}\"",
             "export JUMPSERVER_REDIS_HOST=\"${var.jump_redis_host}\"",
             "export JUMPSERVER_REDIS_PORT=\"${var.jump_redis_port}\"",
-            var.jump_redis_password != null ? "export JUMPSERVER_REDIS_PASSWORD=\"${var.jump_redis_password}\"" : (var.enable_jump && length(random_password.jump_redis) > 0 ? "export JUMPSERVER_REDIS_PASSWORD=\"${random_password.jump_redis[0].result}\"" : "export JUMPSERVER_REDIS_PASSWORD=\"\""),
+            var.bootstrap_secret_arn != null ? null : var.jump_redis_password != null ? "export JUMPSERVER_REDIS_PASSWORD=\"${var.jump_redis_password}\"" : (var.enable_jump && length(random_password.jump_redis) > 0 ? "export JUMPSERVER_REDIS_PASSWORD=\"${random_password.jump_redis[0].result}\"" : "export JUMPSERVER_REDIS_PASSWORD=\"\""),
             "export JUMPSERVER_HTTP_PORT=\"${var.jump_http_port}\"",
             "export JUMPSERVER_SSH_PORT=\"${var.jump_ssh_port}\"",
             "export JUMPSERVER_RDP_PORT=\"${var.jump_rdp_port}\"",
@@ -378,6 +326,7 @@ locals {
                 "export PROJECT=\"${var.project}\"",
                 "export APP=\"${var.name_prefix}\"",
                 "export ENVIRONMENT=\"${var.environment}\"",
+                var.bootstrap_secret_arn != null ? "export BOOTSTRAP_SECRET_ARN='${var.bootstrap_secret_arn}'" : null,
                 var.netbird_setup_key != null ? "export NETBIRD_SETUP_KEY=\"${var.netbird_setup_key}\"" : null,
                 var.netbird_management_url != null ? "export NETBIRD_MANAGEMENT_URL=\"${var.netbird_management_url}\"" : null
               ]))

@@ -56,4 +56,9 @@ variable "buckets" {
     ])
     error_message = "Provide at most one of bucket or bucket_prefix per entry (both null uses key as bucket name)."
   }
+
+  validation {
+    condition     = alltrue([for bucket in values(var.buckets) : !bucket.enable_access_logging || try(trimspace(bucket.access_log_bucket) != "", false)])
+    error_message = "Set access_log_bucket when enable_access_logging is true."
+  }
 }

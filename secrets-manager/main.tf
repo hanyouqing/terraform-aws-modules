@@ -1,20 +1,25 @@
 resource "aws_secretsmanager_secret" "this" {
-  for_each = var.secrets
+  for_each = toset(nonsensitive(sensitive(keys(var.secrets))))
 
-  name                    = coalesce(each.value.name, "${var.project}/${var.environment}/${each.key}")
-  description             = each.value.description
-  kms_key_id              = each.value.kms_key_id
-  recovery_window_in_days = each.value.recovery_window_in_days
+  name                    = coalesce(var.secrets[each.key].name, "${var.project}/${var.environment}/${each.key}")
+  description             = var.secrets[each.key].description
+  kms_key_id              = var.secrets[each.key].kms_key_id
+  recovery_window_in_days = var.secrets[each.key].recovery_window_in_days
 
-  tags = merge(local.common_tags, each.value.tags, { Name = each.key })
+  tags = merge(local.common_tags, var.secrets[each.key].tags, { Name = each.key })
 }
 
 resource "aws_secretsmanager_secret_version" "this" {
-  for_each = {
-    for k, v in var.secrets : k => v
-    if v.secret_string != null || v.secret_key_value != null
-  }
+  # Only secret identifiers and a presence flag are needed to decide addresses.
+  for_each = toset(nonsensitive(sensitive([
+    for key, secret in var.secrets : key
+    if secret.secret_value_version != null || secret.secret_string != null || secret.secret_key_value != null
+  ])))
 
-  secret_id     = aws_secretsmanager_secret.this[each.key].id
-  secret_string = each.value.secret_string != null ? each.value.secret_string : jsonencode(each.value.secret_key_value)
+  secret_id = aws_secretsmanager_secret.this[each.key].id
+  secret_string = var.secrets[each.key].secret_value_version != null ? null : (
+    var.secrets[each.key].secret_string != null ? var.secrets[each.key].secret_string : jsonencode(var.secrets[each.key].secret_key_value)
+  )
+  secret_string_wo         = var.secrets[each.key].secret_value_version != null ? var.secret_values[each.key] : null
+  secret_string_wo_version = var.secrets[each.key].secret_value_version
 }

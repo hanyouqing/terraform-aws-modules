@@ -40,4 +40,9 @@ variable "repositories" {
     ])
     error_message = "image_tag_mutability must be MUTABLE or IMMUTABLE."
   }
+
+  validation {
+    condition     = alltrue([for repository in values(var.repositories) : !repository.enable_lifecycle_policy || (repository.lifecycle_keep_last_images >= 1 && floor(repository.lifecycle_keep_last_images) == repository.lifecycle_keep_last_images)])
+    error_message = "Enabled ECR lifecycle policies require a positive whole number of retained images."
+  }
 }

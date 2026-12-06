@@ -28,6 +28,15 @@ else
 fi
 EOF
 chmod 644 /etc/profile.d/netbird-prompt.sh
+if [ -n "${BOOTSTRAP_SECRET_ARN:-}" ]; then
+    command -v aws >/dev/null && command -v jq >/dev/null || error_exit "AWS CLI and jq are required in the bootstrap AMI"
+    secret_region=$(cut -d: -f4 <<< "${BOOTSTRAP_SECRET_ARN}")
+    bootstrap_payload=$(aws secretsmanager get-secret-value --region "$secret_region" --secret-id "$BOOTSTRAP_SECRET_ARN" --query SecretString --output text --no-cli-pager 2>/dev/null) \
+        || error_exit "Cannot read the bootstrap secret using the instance profile"
+    NETBIRD_SETUP_KEY=$(jq -er '.setup_key | select(type == "string" and length > 0)' <<< "$bootstrap_payload" 2>/dev/null) \
+        || error_exit "Invalid or missing setup_key in the bootstrap secret"
+    unset bootstrap_payload
+fi
 NETBIRD_SETUP_KEY="${NETBIRD_SETUP_KEY:-}"
 NETBIRD_MANAGEMENT_URL="${NETBIRD_MANAGEMENT_URL:-}"
 [ -z "${NETBIRD_SETUP_KEY}" ] && error_exit "NETBIRD_SETUP_KEY is required"

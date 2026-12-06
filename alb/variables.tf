@@ -68,6 +68,11 @@ variable "target_groups" {
     deregistration_delay = optional(number, 30)
   }))
   default = {}
+
+  validation {
+    condition     = length(distinct([for key in keys(var.target_groups) : substr("${var.name}-${key}", 0, 32)])) == length(var.target_groups)
+    error_message = "Target group names must remain unique after truncation to 32 characters."
+  }
 }
 
 variable "http_listeners" {
@@ -77,6 +82,11 @@ variable "http_listeners" {
     target_group_key = string
   }))
   default = {}
+
+  validation {
+    condition     = alltrue([for listener in values(var.http_listeners) : contains(keys(var.target_groups), listener.target_group_key)])
+    error_message = "Each HTTP listener must reference an existing target group key."
+  }
 }
 
 variable "https_listeners" {
@@ -88,4 +98,17 @@ variable "https_listeners" {
     target_group_key = string
   }))
   default = {}
+
+  validation {
+    condition     = alltrue([for listener in values(var.https_listeners) : contains(keys(var.target_groups), listener.target_group_key)])
+    error_message = "Each HTTPS listener must reference an existing target group key."
+  }
+
+  validation {
+    condition = length(distinct(concat(
+      [for listener in values(var.http_listeners) : listener.port],
+      [for listener in values(var.https_listeners) : listener.port],
+    ))) == length(var.http_listeners) + length(var.https_listeners)
+    error_message = "Each ALB listener must use a unique port."
+  }
 }
